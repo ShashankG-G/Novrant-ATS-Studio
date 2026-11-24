@@ -1,0 +1,68 @@
+{
+  "name": "novrant-ats-studio",
+  "version": "1.0.0",
+  "description": "Rebuild your resume to pass the target company's ATS - tested against 15 ATS reading models.",
+  "main": "app/main.js",
+  "scripts": {
+    "start": "electron .",
+    "web": "node app/server.js",
+    "cli": "node cli.js",
+    "test": "node scripts/run-tests.js",
+    "test:live": "node --test --test-concurrency=1 tests/06-live.test.js",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "keywords": [],
+  "author": "Novrant AI",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "docx": "^9.16.0",
+    "jszip": "^3.10.2",
+    "mammoth": "^1.13.0",
+    "pdfjs-dist": "^4.10.38",
+    "pdfkit": "^0.21.0"
+  },
+  "devDependencies": {
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0"
+  },
+  "productName": "Novrant ATS Studio",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "build": {
+    "appId": "ai.novrant.atsstudio",
+    "productName": "Novrant ATS Studio",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "app/**",
+      "engine/**",
+      "cli.js",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.productivity"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Office"
+    }
+  }
+}

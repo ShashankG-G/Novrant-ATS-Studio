@@ -1,0 +1,2130 @@
+{
+  "warnings": [],
+  "claude": {
+    "used": true,
+    "calls": 4,
+    "inTokens": 7158,
+    "outTokens": 14162
+  },
+  "file": {
+    "type": "pdf",
+    "signals": {
+      "pages": 2,
+      "columns": false,
+      "columnSplit": null,
+      "columnLines": 5,
+      "images": 0,
+      "textboxes": 0,
+      "tables": 0,
+      "nativeColumns": 1,
+      "headerText": "",
+      "footerText": "Shashank Banavara Suresh · Curriculum Vitae  Page 2 of 2\nShashank Banavara Suresh · Curriculum Vitae  Page 1 of 2",
+      "headerHasContact": false,
+      "footerHasContact": false,
+      "bodyHasContact": true,
+      "hidden": {
+        "white": [],
+        "tiny": [],
+        "vanish": []
+      },
+      "icons": 0,
+      "textLayer": true,
+      "imageOnly": false,
+      "chars": 5631
+    }
+  },
+  "ats": {
+    "id": "taleo",
+    "name": "Oracle Taleo",
+    "confidence": "confirmed",
+    "via": "url",
+    "evidence": "https://acme.taleo.net/careersection/ex/jobdetail.ftl?job=123",
+    "ranking": "Oldest and least forgiving parser. Recruiters run keyword searches and knockout/prescreen questions over the candidate pool; exact required keywords matter most.",
+    "knockouts": [
+      "prescreen questions",
+      "work authorisation",
+      "years of experience",
+      "degree",
+      "location"
+    ]
+  },
+  "before": {
+    "fidelity": 79.1,
+    "issues": [
+      {
+        "sev": "high",
+        "code": "HEADINGS",
+        "msg": "Non-standard section heading(s) \"SELECTED PROJECTS & VENTURES\", \"CERTIFICATIONS  LANGUAGE SKILLS\": Oracle Taleo only recognises canonical headings, so content beneath is left unparsed.",
+        "fix": "Rename to Experience, Education, Skills, Projects, Certifications."
+      },
+      {
+        "sev": "medium",
+        "code": "SPLIT_HEADING",
+        "msg": "Two section headings share one line (side-by-side blocks). Parsers cannot tell which content belongs to which heading.",
+        "fix": "Give each section its own heading line."
+      },
+      {
+        "sev": "low",
+        "code": "FORMAT",
+        "msg": "Oracle Taleo parses DOCX more reliably than PDF.",
+        "fix": "Submit the DOCX version when given a choice."
+      }
+    ],
+    "notes": [
+      "footer band skipped"
+    ],
+    "parts": [
+      {
+        "key": "name",
+        "w": 8,
+        "frac": null,
+        "detail": ""
+      },
+      {
+        "key": "email",
+        "w": 10,
+        "frac": 1,
+        "detail": ""
+      },
+      {
+        "key": "phone",
+        "w": 6,
+        "frac": 1,
+        "detail": ""
+      },
+      {
+        "key": "links",
+        "w": 2,
+        "frac": null,
+        "detail": ""
+      },
+      {
+        "key": "experience",
+        "w": 30,
+        "frac": 1,
+        "detail": ""
+      },
+      {
+        "key": "bullets",
+        "w": 12,
+        "frac": 1,
+        "detail": "0 of 12 bullets not attributed to a job"
+      },
+      {
+        "key": "projects",
+        "w": 8,
+        "frac": 0,
+        "detail": "5 project(s) in a section this ATS does not recognise"
+      },
+      {
+        "key": "education",
+        "w": 8,
+        "frac": 1,
+        "detail": ""
+      },
+      {
+        "key": "skills",
+        "w": 10,
+        "frac": 1,
+        "detail": "0 skills not captured in Skills field"
+      },
+      {
+        "key": "order",
+        "w": 8,
+        "frac": 1,
+        "detail": "reading order integrity"
+      }
+    ],
+    "match": {
+      "score": 81.5,
+      "components": {
+        "required": 0.9212121212121213,
+        "preferred": 1,
+        "title": 0.22857142857142856,
+        "years": 1,
+        "education": 1,
+        "context": 0.6666666666666666
+      },
+      "yearsFound": 4.3,
+      "items": [
+        {
+          "canonical": "sql",
+          "soft": false,
+          "count": 2,
+          "terms": [
+            "sql"
+          ],
+          "weight": 3.5,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "sql": "SQL"
+          },
+          "ev": {
+            "status": "listed",
+            "credit": 0.8,
+            "where": "skills"
+          },
+          "indexed": true
+        },
+        {
+          "canonical": "validation",
+          "soft": false,
+          "count": 2,
+          "terms": [
+            "validation",
+            "computer system validation"
+          ],
+          "weight": 3.5,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "validation": "validation",
+            "computer system validation": "Computer system validation"
+          },
+          "ev": {
+            "status": "proven",
+            "credit": 1,
+            "where": "experience"
+          },
+          "indexed": true
+        },
+        {
+          "canonical": "linux",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "linux"
+          ],
+          "weight": 3,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "linux": "Linux"
+          },
+          "ev": {
+            "status": "listed",
+            "credit": 0.8,
+            "where": "skills"
+          },
+          "indexed": true
+        },
+        {
+          "canonical": "gxp",
+          "soft": false,
+          "count": 2,
+          "terms": [
+            "gxp"
+          ],
+          "weight": 2.5,
+          "required": true,
+          "bucket": "default",
+          "display": {
+            "gxp": "GxP"
+          },
+          "ev": {
+            "status": "proven",
+            "credit": 1,
+            "where": "experience"
+          },
+          "indexed": true
+        },
+        {
+          "canonical": "etl",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "data pipelines"
+          ],
+          "weight": 2,
+          "required": true,
+          "bucket": "resp",
+          "display": {
+            "data pipelines": "data pipelines"
+          },
+          "ev": {
+            "status": "proven",
+            "credit": 1,
+            "where": "experience"
+          },
+          "indexed": true
+        },
+        {
+          "canonical": "21 cfr part 11",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "21 cfr part 11"
+          ],
+          "weight": 2,
+          "required": true,
+          "bucket": "resp",
+          "display": {
+            "21 cfr part 11": "21 CFR Part 11"
+          },
+          "ev": {
+            "status": "proven",
+            "credit": 1,
+            "where": "experience"
+          },
+          "indexed": true
+        }
+      ],
+      "gaps": [],
+      "listedOnly": [
+        "sql",
+        "linux"
+      ],
+      "strengths": [
+        "validation",
+        "gxp",
+        "etl",
+        "21 cfr part 11"
+      ]
+    },
+    "searches": {
+      "queries": [
+        {
+          "q": "sql AND validation",
+          "ok": true
+        },
+        {
+          "q": "sql AND validation AND linux",
+          "ok": true
+        },
+        {
+          "q": "any 3 of (sql, validation, linux, gxp, etl)",
+          "ok": true
+        },
+        {
+          "q": "title ~ \"application support\"",
+          "ok": true
+        },
+        {
+          "q": "sql",
+          "ok": true
+        },
+        {
+          "q": "validation",
+          "ok": true
+        },
+        {
+          "q": "linux",
+          "ok": true
+        }
+      ],
+      "passed": 7,
+      "total": 7
+    },
+    "overall": 73
+  },
+  "allAtsBefore": [
+    {
+      "id": "workday",
+      "name": "Workday Recruiting",
+      "score": 80.9
+    },
+    {
+      "id": "taleo",
+      "name": "Oracle Taleo",
+      "score": 79.1
+    },
+    {
+      "id": "successfactors",
+      "name": "SAP SuccessFactors Recruiting",
+      "score": 80.3
+    },
+    {
+      "id": "icims",
+      "name": "iCIMS Talent Cloud",
+      "score": 88.9
+    },
+    {
+      "id": "greenhouse",
+      "name": "Greenhouse",
+      "score": 89.6
+    },
+    {
+      "id": "lever",
+      "name": "Lever",
+      "score": 89.6
+    },
+    {
+      "id": "smartrecruiters",
+      "name": "SmartRecruiters",
+      "score": 89.3
+    },
+    {
+      "id": "ashby",
+      "name": "Ashby",
+      "score": 89.7
+    },
+    {
+      "id": "oraclecloud",
+      "name": "Oracle Recruiting Cloud",
+      "score": 80.3
+    },
+    {
+      "id": "brassring",
+      "name": "IBM Kenexa BrassRing",
+      "score": 79.7
+    },
+    {
+      "id": "jobvite",
+      "name": "Jobvite",
+      "score": 88.7
+    },
+    {
+      "id": "workable",
+      "name": "Workable",
+      "score": 89.3
+    },
+    {
+      "id": "phenom",
+      "name": "Phenom",
+      "score": 89.3
+    },
+    {
+      "id": "eightfold",
+      "name": "Eightfold AI",
+      "score": 89.6
+    },
+    {
+      "id": "inhouse",
+      "name": "In-house / Custom portal",
+      "score": 80.3
+    }
+  ],
+  "jd": {
+    "company": "Acme Pharma",
+    "title": "Application Support Analyst (GxP)",
+    "seniority": "mid",
+    "yearsRequired": 2,
+    "degreeReq": "bachelors",
+    "skills": [
+      {
+        "canonical": "sql",
+        "soft": false,
+        "count": 2,
+        "terms": [
+          "sql"
+        ],
+        "weight": 3.5,
+        "required": true,
+        "bucket": "required",
+        "display": {
+          "sql": "SQL"
+        }
+      },
+      {
+        "canonical": "validation",
+        "soft": false,
+        "count": 2,
+        "terms": [
+          "validation",
+          "computer system validation"
+        ],
+        "weight": 3.5,
+        "required": true,
+        "bucket": "required",
+        "display": {
+          "validation": "validation",
+          "computer system validation": "Computer system validation"
+        }
+      },
+      {
+        "canonical": "linux",
+        "soft": false,
+        "count": 1,
+        "terms": [
+          "linux"
+        ],
+        "weight": 3,
+        "required": true,
+        "bucket": "required",
+        "display": {
+          "linux": "Linux"
+        }
+      },
+      {
+        "canonical": "gxp",
+        "soft": false,
+        "count": 2,
+        "terms": [
+          "gxp"
+        ],
+        "weight": 2.5,
+        "required": true,
+        "bucket": "default",
+        "display": {
+          "gxp": "GxP"
+        }
+      },
+      {
+        "canonical": "etl",
+        "soft": false,
+        "count": 1,
+        "terms": [
+          "data pipelines"
+        ],
+        "weight": 2,
+        "required": true,
+        "bucket": "resp",
+        "display": {
+          "data pipelines": "data pipelines"
+        }
+      },
+      {
+        "canonical": "21 cfr part 11",
+        "soft": false,
+        "count": 1,
+        "terms": [
+          "21 cfr part 11"
+        ],
+        "weight": 2,
+        "required": true,
+        "bucket": "resp",
+        "display": {
+          "21 cfr part 11": "21 CFR Part 11"
+        }
+      }
+    ],
+    "phrases": [
+      "application support"
+    ],
+    "knockouts": [
+      "Minimum 2+ years experience",
+      "Degree (bachelors)"
+    ],
+    "length": 349
+  },
+  "candidate": {
+    "name": null,
+    "email": "Shashankbs_@outlook.com",
+    "years": 4.3,
+    "titles": [
+      "Quality Control Analyst / Data Analyst",
+      "Associate Software Engineer",
+      "Team Leader"
+    ]
+  },
+  "metricQuestions": [
+    {
+      "where": "role 1 (Quality Control Analyst / Data Analyst) bullet 2",
+      "bullet": "Kept QC-microbiology data in MODA current for the QC teams by running sample scheduling, paperless capture, trending and reporting.",
+      "question": "Roughly how many QC users, samples or reports per week did this cover?"
+    },
+    {
+      "where": "role 1 (Quality Control Analyst / Data Analyst) bullet 3",
+      "bullet": "Protected audit trails, e-signatures and sample traceability through each release by keeping every change inside 21 CFR Part 11 and ALCOA+ rules.",
+      "question": "How many releases or audits did you protect this way?"
+    },
+    {
+      "where": "role 1 (Quality Control Analyst / Data Analyst) bullet 5",
+      "bullet": "Kept production data pipelines and their servers running by handling CyberArk accessor changes and SAP file administration.",
+      "question": "How many pipelines or servers did you maintain?"
+    },
+    {
+      "where": "role 1 (Quality Control Analyst / Data Analyst) bullet 6",
+      "bullet": "Kept the systems stable by working with QC, microbiology and IT to clear recurring issues and writing technical notes and performance checks.",
+      "question": "How many recurring issues did you clear, or by how much did incidents drop?"
+    },
+    {
+      "where": "role 2 (Associate Software Engineer) bullet 1",
+      "bullet": "Moved enterprise client data between systems and confirmed it arrived correctly by working on service-enhancement and data-migration projects.",
+      "question": "How many migrations or how much data did you move?"
+    },
+    {
+      "where": "role 2 (Associate Software Engineer) bullet 2",
+      "bullet": "Helped applications hold up under heavier load by handling application support and troubleshooting and tuning slow processes.",
+      "question": "By how much did the tuned processes speed up?"
+    },
+    {
+      "where": "role 2 (Associate Software Engineer) bullet 3",
+      "bullet": "Turned tickets around under tight deadlines, earning recognition from clients and managers, by delivering against Agile sprints.",
+      "question": "How many tickets or sprints did you deliver, or how fast was your turnaround?"
+    },
+    {
+      "where": "role 3 (Team Leader) bullet 1",
+      "bullet": "Lead a front-line team and own the numbers the venue is measured on by planning each shift.",
+      "question": "How many people do you lead, and which numbers do you own?"
+    },
+    {
+      "where": "role 3 (Team Leader) bullet 2",
+      "bullet": "Cut the time new starters take to get up to speed by training them.",
+      "question": "How much faster do new starters get up to speed?"
+    },
+    {
+      "where": "role 3 (Team Leader) bullet 3",
+      "bullet": "Keep the team pulling together through busy events by settling the day's problems on the floor.",
+      "question": "How large are the events or the team you keep running?"
+    },
+    {
+      "where": "project 1 (Novrant AI · Founder novrantai.com) bullet 2",
+      "bullet": "Built the full product solo by using FastAPI, Jinja2 and HTMX, SQLite, Playwright browser automation and Claude for scoring and copy.",
+      "question": "How many users or applications has the platform handled?"
+    },
+    {
+      "where": "project 2 (Hospital Management System client project) bullet 1",
+      "bullet": "Replaced the manual front desk of a paper-based multispecialty hospital by building an all-in-one app and website.",
+      "question": "How many appointments or patients does the front desk handle per day?"
+    },
+    {
+      "where": "project 2 (Hospital Management System client project) bullet 2",
+      "bullet": "Brought booking, rota, bed allocation and billing into one system by building voice-based appointments, a doctors' rota, acuity-based bed allocation, payments and insurance claims.",
+      "question": "How many doctors or beds does the system cover?"
+    },
+    {
+      "where": "project 4 (Gram & Graft · Founder gramandgraft.com) bullet 1",
+      "bullet": "Built a direct-to-consumer protein brand around honest labelling and a clean ingredient list.",
+      "question": "How many orders, customers or visitors has the brand had?"
+    },
+    {
+      "where": "project 4 (Gram & Graft · Founder gramandgraft.com) bullet 2",
+      "bullet": "Took the React site live and searchable by designing and shipping it, setting up both domains through GoDaddy DNS and handling SEO and search indexing.",
+      "question": "How many visitors or indexed pages does the site have?"
+    },
+    {
+      "where": "project 5 (FairSell Google Cloud AI Builder Cup 2026) bullet 1",
+      "bullet": "Built an AI agent that flags mis-selling against the RBI's 2026 sales-practice rules by partnering on a finance-track Cup entry.",
+      "question": "How did the entry place, or how many rules or cases did it check?"
+    }
+  ],
+  "rebuild": {
+    "changes": [
+      "Reordered \"Languages\" to lead with SQL, Python, Java",
+      "Reordered \"Data\" to lead with data pipelines, ETL, Pandas",
+      "Reordered \"Regulated IT\" to lead with computer-system validation, GxP / GMP, 21 CFR Part 11",
+      "Rewrote summary toward the role (truth-checked)",
+      "XYZ rewrite: role 1, bullet 1",
+      "XYZ rewrite: role 1, bullet 2",
+      "XYZ rewrite: role 1, bullet 3",
+      "XYZ rewrite: role 1, bullet 4",
+      "XYZ rewrite: role 1, bullet 5",
+      "XYZ rewrite: role 1, bullet 6",
+      "XYZ rewrite: role 2, bullet 1",
+      "XYZ rewrite: role 2, bullet 2",
+      "XYZ rewrite: role 2, bullet 3",
+      "XYZ rewrite: role 3, bullet 1",
+      "XYZ rewrite: role 3, bullet 2",
+      "XYZ rewrite: role 3, bullet 3",
+      "XYZ rewrite: project 1, bullet 1",
+      "XYZ rewrite: project 1, bullet 2",
+      "XYZ rewrite: project 1, bullet 3",
+      "XYZ rewrite: project 2, bullet 1",
+      "XYZ rewrite: project 2, bullet 2",
+      "XYZ rewrite: project 2, bullet 3",
+      "XYZ rewrite: project 3, bullet 1",
+      "XYZ rewrite: project 3, bullet 2",
+      "XYZ rewrite: project 3, bullet 3",
+      "XYZ rewrite: project 4, bullet 1",
+      "XYZ rewrite: project 4, bullet 2",
+      "XYZ rewrite: project 5, bullet 1",
+      "Kept 2 most role-relevant projects in detail; compressed 3 others into one line",
+      "Headline now states ONE target role plus skills you can evidence (edit if it overstates your current title)"
+    ],
+    "rejectedByIntegrity": []
+  },
+  "files": {
+    "docx": "/home/claude/novrant-hr/reports/live/C-taleo-by-url/resume_Acme_Pharma.docx",
+    "pdf": "/home/claude/novrant-hr/reports/live/C-taleo-by-url/resume_Acme_Pharma.pdf",
+    "txt": "/home/claude/novrant-hr/reports/live/C-taleo-by-url/resume_Acme_Pharma.txt"
+  },
+  "after": {
+    "fidelityDocx": 99.3,
+    "fidelityPdf": 96.2,
+    "fidelity": 99.3,
+    "issues": [
+      {
+        "sev": "low",
+        "code": "FORMAT",
+        "msg": "Oracle Taleo parses DOCX more reliably than PDF.",
+        "fix": "Submit the DOCX version when given a choice."
+      }
+    ],
+    "allAts": [
+      {
+        "id": "workday",
+        "name": "Workday Recruiting",
+        "docx": 100,
+        "pdf": 98.5
+      },
+      {
+        "id": "taleo",
+        "name": "Oracle Taleo",
+        "docx": 99.3,
+        "pdf": 96.2
+      },
+      {
+        "id": "successfactors",
+        "name": "SAP SuccessFactors Recruiting",
+        "docx": 99.7,
+        "pdf": 97.8
+      },
+      {
+        "id": "icims",
+        "name": "iCIMS Talent Cloud",
+        "docx": 99.7,
+        "pdf": 98.8
+      },
+      {
+        "id": "greenhouse",
+        "name": "Greenhouse",
+        "docx": 99.6,
+        "pdf": 99.6
+      },
+      {
+        "id": "lever",
+        "name": "Lever",
+        "docx": 99.6,
+        "pdf": 99.6
+      },
+      {
+        "id": "smartrecruiters",
+        "name": "SmartRecruiters",
+        "docx": 99.6,
+        "pdf": 99.3
+      },
+      {
+        "id": "ashby",
+        "name": "Ashby",
+        "docx": 99.6,
+        "pdf": 99.7
+      },
+      {
+        "id": "oraclecloud",
+        "name": "Oracle Recruiting Cloud",
+        "docx": 99.7,
+        "pdf": 97.8
+      },
+      {
+        "id": "brassring",
+        "name": "IBM Kenexa BrassRing",
+        "docx": 99.3,
+        "pdf": 97
+      },
+      {
+        "id": "jobvite",
+        "name": "Jobvite",
+        "docx": 99.6,
+        "pdf": 98.5
+      },
+      {
+        "id": "workable",
+        "name": "Workable",
+        "docx": 99.6,
+        "pdf": 99.3
+      },
+      {
+        "id": "phenom",
+        "name": "Phenom",
+        "docx": 99.6,
+        "pdf": 99.3
+      },
+      {
+        "id": "eightfold",
+        "name": "Eightfold AI",
+        "docx": 99.6,
+        "pdf": 99.6
+      },
+      {
+        "id": "inhouse",
+        "name": "In-house / Custom portal",
+        "docx": 99.3,
+        "pdf": 97.8
+      }
+    ],
+    "minDocx": 99.3,
+    "minPdf": 96.2,
+    "match": {
+      "score": 81.5,
+      "components": {
+        "required": 0.9212121212121213,
+        "preferred": 1,
+        "title": 0.22857142857142856,
+        "years": 1,
+        "education": 1,
+        "context": 0.6666666666666666
+      },
+      "yearsFound": 4.3,
+      "items": [
+        {
+          "canonical": "sql",
+          "soft": false,
+          "count": 2,
+          "terms": [
+            "sql"
+          ],
+          "weight": 3.5,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "sql": "SQL"
+          },
+          "ev": {
+            "status": "listed",
+            "credit": 0.8,
+            "where": "skills"
+          },
+          "indexed": true
+        },
+        {
+          "canonical": "validation",
+          "soft": false,
+          "count": 2,
+          "terms": [
+            "validation",
+            "computer system validation"
+          ],
+          "weight": 3.5,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "validation": "validation",
+            "computer system validation": "Computer system validation"
+          },
+          "ev": {
+            "status": "proven",
+            "credit": 1,
+            "where": "experience"
+          },
+          "indexed": true
+        },
+        {
+          "canonical": "linux",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "linux"
+          ],
+          "weight": 3,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "linux": "Linux"
+          },
+          "ev": {
+            "status": "listed",
+            "credit": 0.8,
+            "where": "skills"
+          },
+          "indexed": true
+        },
+        {
+          "canonical": "gxp",
+          "soft": false,
+          "count": 2,
+          "terms": [
+            "gxp"
+          ],
+          "weight": 2.5,
+          "required": true,
+          "bucket": "default",
+          "display": {
+            "gxp": "GxP"
+          },
+          "ev": {
+            "status": "proven",
+            "credit": 1,
+            "where": "experience"
+          },
+          "indexed": true
+        },
+        {
+          "canonical": "etl",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "data pipelines"
+          ],
+          "weight": 2,
+          "required": true,
+          "bucket": "resp",
+          "display": {
+            "data pipelines": "data pipelines"
+          },
+          "ev": {
+            "status": "proven",
+            "credit": 1,
+            "where": "experience"
+          },
+          "indexed": true
+        },
+        {
+          "canonical": "21 cfr part 11",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "21 cfr part 11"
+          ],
+          "weight": 2,
+          "required": true,
+          "bucket": "resp",
+          "display": {
+            "21 cfr part 11": "21 CFR Part 11"
+          },
+          "ev": {
+            "status": "proven",
+            "credit": 1,
+            "where": "experience"
+          },
+          "indexed": true
+        }
+      ],
+      "gaps": [],
+      "listedOnly": [
+        "sql",
+        "linux"
+      ],
+      "strengths": [
+        "validation",
+        "gxp",
+        "etl",
+        "21 cfr part 11"
+      ]
+    },
+    "searches": {
+      "queries": [
+        {
+          "q": "sql AND validation",
+          "ok": true
+        },
+        {
+          "q": "sql AND validation AND linux",
+          "ok": true
+        },
+        {
+          "q": "any 3 of (sql, validation, linux, gxp, etl)",
+          "ok": true
+        },
+        {
+          "q": "title ~ \"application support\"",
+          "ok": true
+        },
+        {
+          "q": "sql",
+          "ok": true
+        },
+        {
+          "q": "validation",
+          "ok": true
+        },
+        {
+          "q": "linux",
+          "ok": true
+        }
+      ],
+      "passed": 7,
+      "total": 7
+    },
+    "overall": 81.2,
+    "primaryFormat": "docx"
+  },
+  "integrity": {
+    "document": {
+      "ok": true,
+      "violations": []
+    },
+    "stuffing": {
+      "ok": true,
+      "offenders": []
+    },
+    "factual": {
+      "ok": true,
+      "violations": []
+    }
+  },
+  "redFlags": [
+    {
+      "code": "OVERLAP",
+      "sev": "high",
+      "title": "Two roles overlap",
+      "evidence": "Associate Software Engineer @ Hexaware Technologies · Chennai, India and Quality Control Analyst / Data Analyst @ AstraZeneca · Chennai, India overlap for 25 months (Jul 2022 to Aug 2024).",
+      "why": "Reads like two full-time jobs at once; recruiters stop reading or assume an error.",
+      "fix": "If one employer was the client of the other, write one entry: \"Employer (client: Client)\". If the dates are wrong, correct them. Novrant will not merge roles for you: only you know which is true.",
+      "needsUser": true,
+      "question": "Was one of these a client placement of the other (e.g. consultancy -> client)?"
+    },
+    {
+      "code": "CURRENT_ROLE_OFFTOPIC",
+      "sev": "high",
+      "title": "Most recent role shows no target-role skills",
+      "evidence": "Team Leader @ The Jockey Club · Liverpool, United Kingdom: 0 of the JD's technical skills appear in it.",
+      "why": "Recruiters weigh recent experience most; a sponsor/recruiter sees no engineering work lately.",
+      "fix": "Put current engineering evidence (founder/engineer work, open projects) in Experience, dated to the present, ahead of or beside the non-technical job.",
+      "needsUser": false
+    },
+    {
+      "code": "NO_METRICS",
+      "sev": "high",
+      "title": "Bullets describe duties, not impact",
+      "evidence": "3 of 12 experience bullets contain a number; 6 start with weak verbs (supported / worked on / handled / ran / took).",
+      "why": "Hiring managers look for outcomes: how big, how fast, how many.",
+      "fix": "Rewrite each bullet as Accomplished [X] as measured by [Y] by doing [Z]. Novrant will only use numbers that already exist in your resume and will ask you for the rest.",
+      "needsUser": true,
+      "question": "For each flagged bullet, what is the real size/speed/volume/users figure?"
+    },
+    {
+      "code": "WORK_RIGHTS_UNCLEAR",
+      "sev": "high",
+      "title": "Location and work rights unclear",
+      "evidence": "Phone numbers with 2 country codes and no work-authorisation line.",
+      "why": "Recruiters filter on location and right-to-work first; ambiguity is an easy reject.",
+      "fix": "Add one line under contact, e.g. \"Based in X | Right to work in Y | Open to relocation to Z\". Only state what is true.",
+      "needsUser": true,
+      "question": "Where are you based now, what work rights do you hold, and where will you relocate?"
+    },
+    {
+      "code": "EDU_PRESENT",
+      "sev": "medium",
+      "title": "Degree shown as \"Present\" for a long time",
+      "evidence": "MSc: 2.8 years since start, still \"Present\".",
+      "why": "A master's is usually 1 to 2 years; an open end date looks unfinished or hides status.",
+      "fix": "State the real status: expected completion date, classification/grade (if known) and dissertation topic. Part-time/distance study should say so.",
+      "needsUser": true,
+      "question": "Is this degree complete, part-time, or ongoing? Expected end date? Dissertation topic?"
+    },
+    {
+      "code": "HEADLINE_MULTI",
+      "sev": "medium",
+      "title": "Headline carries 3 identities",
+      "evidence": "Bengaluru, India  +91 99000 99767 · +44 7823 706272  Shashankbs_@outlook.com  github.com/ShashankG-G",
+      "why": "Recruiters scan the headline in two seconds; three identities reads as \"none of them\".",
+      "fix": "Use one target title that matches the job (e.g. \"Data / AI Engineer (Python)\"), then 3 proof keywords.",
+      "needsUser": false
+    },
+    {
+      "code": "PROJECT_DILUTION",
+      "sev": "medium",
+      "title": "5 unrelated projects/ventures",
+      "evidence": "Novrant AI · Founder novrantai.com / Hospital Management System client project / Gym Management System client project / Gram & Graft · Founder gramandgraft.com / FairSell Google Cloud AI Builder Cup 2026",
+      "why": "Many unrelated ventures read as a generalist freelancer and raise retention doubts for some employers.",
+      "fix": "Keep 2 projects that match the target role in detail; compress the rest into one \"Other client work\" line.",
+      "needsUser": false
+    },
+    {
+      "code": "NO_LINKEDIN",
+      "sev": "medium",
+      "title": "No LinkedIn URL",
+      "evidence": "No linkedin.com/in/ link found.",
+      "why": "Most recruiters cross-check LinkedIn before calling.",
+      "fix": "Add your LinkedIn URL in the contact line.",
+      "needsUser": true,
+      "question": "What is your LinkedIn URL?"
+    },
+    {
+      "code": "GAP",
+      "sev": "low",
+      "title": "7-month gap",
+      "evidence": "Aug 2024 to Mar 2025 has no role listed. Your MSc covers part of it.",
+      "why": "Unexplained gaps trigger questions in screens.",
+      "fix": "Add one line making the study period explicit (it is already on the resume, but dates must visibly cover the gap).",
+      "needsUser": false
+    }
+  ],
+  "atsBot": {
+    "checklist": {
+      "items": [
+        {
+          "id": "text-layer",
+          "label": "Real text layer (not an image)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "single-column",
+          "label": "Single column reading order",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-tables",
+          "label": "No layout tables",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-textboxes",
+          "label": "No text boxes",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-header-footer",
+          "label": "Nothing important in header/footer",
+          "pass": true,
+          "detail": "header/footer should be empty"
+        },
+        {
+          "id": "no-images",
+          "label": "No images or graphics",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-icons",
+          "label": "No icon glyphs / symbols",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-hidden",
+          "label": "No hidden/white/tiny text",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "contact-body",
+          "label": "Name, email, phone in body",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "std-headings",
+          "label": "Only standard section headings",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "dates",
+          "label": "Every role has parseable dates",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "exp-titles",
+          "label": "Every role has title and company",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "length",
+          "label": "1 to 2 pages",
+          "pass": true,
+          "detail": "pages=?"
+        },
+        {
+          "id": "skills-section",
+          "label": "Dedicated Skills section",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "passed": 14,
+      "total": 14,
+      "percent": 100
+    },
+    "checklistPdf": {
+      "items": [
+        {
+          "id": "text-layer",
+          "label": "Real text layer (not an image)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "single-column",
+          "label": "Single column reading order",
+          "pass": true,
+          "detail": "column-lines=0"
+        },
+        {
+          "id": "no-tables",
+          "label": "No layout tables",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-textboxes",
+          "label": "No text boxes",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-header-footer",
+          "label": "Nothing important in header/footer",
+          "pass": true,
+          "detail": "header/footer should be empty"
+        },
+        {
+          "id": "no-images",
+          "label": "No images or graphics",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-icons",
+          "label": "No icon glyphs / symbols",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-hidden",
+          "label": "No hidden/white/tiny text",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "contact-body",
+          "label": "Name, email, phone in body",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "std-headings",
+          "label": "Only standard section headings",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "dates",
+          "label": "Every role has parseable dates",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "exp-titles",
+          "label": "Every role has title and company",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "length",
+          "label": "1 to 2 pages",
+          "pass": true,
+          "detail": "pages=2"
+        },
+        {
+          "id": "skills-section",
+          "label": "Dedicated Skills section",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "passed": 14,
+      "total": 14,
+      "percent": 100
+    },
+    "sections": [
+      {
+        "ats": "Workday Recruiting",
+        "id": "workday",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Oracle Taleo",
+        "id": "taleo",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "SAP SuccessFactors Recruiting",
+        "id": "successfactors",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "iCIMS Talent Cloud",
+        "id": "icims",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Greenhouse",
+        "id": "greenhouse",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Lever",
+        "id": "lever",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "SmartRecruiters",
+        "id": "smartrecruiters",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Ashby",
+        "id": "ashby",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Oracle Recruiting Cloud",
+        "id": "oraclecloud",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "IBM Kenexa BrassRing",
+        "id": "brassring",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Jobvite",
+        "id": "jobvite",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Workable",
+        "id": "workable",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Phenom",
+        "id": "phenom",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Eightfold AI",
+        "id": "eightfold",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "In-house / Custom portal",
+        "id": "inhouse",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      }
+    ],
+    "sectionsPdf": [
+      {
+        "ats": "Workday Recruiting",
+        "id": "workday",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Oracle Taleo",
+        "id": "taleo",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "SAP SuccessFactors Recruiting",
+        "id": "successfactors",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "iCIMS Talent Cloud",
+        "id": "icims",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Greenhouse",
+        "id": "greenhouse",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Lever",
+        "id": "lever",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "SmartRecruiters",
+        "id": "smartrecruiters",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Ashby",
+        "id": "ashby",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Oracle Recruiting Cloud",
+        "id": "oraclecloud",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "IBM Kenexa BrassRing",
+        "id": "brassring",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Jobvite",
+        "id": "jobvite",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Workable",
+        "id": "workable",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Phenom",
+        "id": "phenom",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Eightfold AI",
+        "id": "eightfold",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "In-house / Custom portal",
+        "id": "inhouse",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      }
+    ],
+    "originalChecklist": {
+      "items": [
+        {
+          "id": "text-layer",
+          "label": "Real text layer (not an image)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "single-column",
+          "label": "Single column reading order",
+          "pass": true,
+          "detail": "column-lines=5"
+        },
+        {
+          "id": "no-tables",
+          "label": "No layout tables",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-textboxes",
+          "label": "No text boxes",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-header-footer",
+          "label": "Nothing important in header/footer",
+          "pass": true,
+          "detail": "header/footer should be empty"
+        },
+        {
+          "id": "no-images",
+          "label": "No images or graphics",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-icons",
+          "label": "No icon glyphs / symbols",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-hidden",
+          "label": "No hidden/white/tiny text",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "contact-body",
+          "label": "Name, email, phone in body",
+          "pass": false,
+          "detail": ""
+        },
+        {
+          "id": "std-headings",
+          "label": "Only standard section headings",
+          "pass": false,
+          "detail": "SELECTED PROJECTS & VENTURES, CERTIFICATIONS  LANGUAGE SKILLS"
+        },
+        {
+          "id": "dates",
+          "label": "Every role has parseable dates",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "exp-titles",
+          "label": "Every role has title and company",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "length",
+          "label": "1 to 2 pages",
+          "pass": true,
+          "detail": "pages=2"
+        },
+        {
+          "id": "skills-section",
+          "label": "Dedicated Skills section",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "passed": 12,
+      "total": 14,
+      "percent": 85.7
+    }
+  },
+  "verdict": {
+    "before": "Competitive",
+    "after": "Strong"
+  },
+  "gaps": [],
+  "playbook": {
+    "knockoutsFromJD": [
+      "Minimum 2+ years experience",
+      "Degree (bachelors)"
+    ],
+    "knockoutsFromATS": [
+      "prescreen questions",
+      "work authorisation",
+      "years of experience",
+      "degree",
+      "location"
+    ],
+    "prefill": {
+      "yearsExperience": 4.3,
+      "highestDegree": "MSc, Big Data and High-Performance Computing | University of Liverpool, United Kingdom"
+    },
+    "positioning": "You combine regulated-environment experience from AstraZeneca QC and data analysis with hands-on SQL, Linux and validation skills and a software engineering background from Hexaware, which is the mix a GxP application support role needs. Your Team Leader experience at The Jockey Club and your founder work on Novrant AI show you can own incidents, coordinate people and ship real systems, not just follow tickets.",
+    "gap_plan": [
+      {
+        "skill": "Proof of GxP / computer system validation (CSV) in practice",
+        "honest_move": "No required skills are missing, so strengthen the evidence instead. In week 1, write 3 resume bullets from your AstraZeneca and validation work using the pattern: system, regulation or standard (e.g. 21 CFR Part 11, GAMP 5, data integrity/ALCOA+), your action, and a measurable result. Only include what you actually did. Put them at the top of the AstraZeneca entry and mirror the exact wording from the job description."
+      },
+      {
+        "skill": "Application support and incident handling at scale",
+        "honest_move": "In week 1-2, pull real numbers from your roles, such as ticket volume, SLA adherence, resolution times, users supported and escalations handled. Add 2 bullets to the Team Leader and Hexaware entries. If you lack exact figures, use honest ranges or leave the number out."
+      },
+      {
+        "skill": "SQL and Linux demonstrated, not just listed",
+        "honest_move": "In week 2, publish a small GitHub repo or a short write-up, e.g. SQL queries for audit-trail review or data-integrity checks on a sample dataset, plus a few Linux shell scripts for log monitoring. Use only dummy data. Link it in the resume header and under Projects. Tie the Hospital Management System project to this by naming the SQL work you did on it."
+      }
+    ],
+    "knockout_prep": [
+      {
+        "question": "Minimum 2+ years experience",
+        "how_to_answer_honestly": "Answer Yes. You have about 4.3 years of total professional experience. If the form asks specifically about GxP or application support experience, count only the time you spent in regulated or support work (the AstraZeneca role and any support duties at Hexaware), and make sure your resume dates show that clearly. If that portion is under 2 years, say so on the form or in a note and point to the total experience."
+      },
+      {
+        "question": "Degree (bachelors)",
+        "how_to_answer_honestly": "Your profile doesn't state your degree, so confirm it first. If you hold a completed bachelor's degree, answer Yes and make sure the degree name, institution and year appear on the resume and match the Taleo education fields. If your degree is from India, list it exactly as awarded. Don't claim a degree you haven't completed. If it's in progress or equivalent, say so in the notes field and ask the recruiter directly."
+      }
+    ],
+    "recruiter_note": "Hi [Name], I've applied for the Application Support Analyst (GxP) role at Acme Pharma. I have 4+ years across AstraZeneca (QC and data analysis in a regulated setting), Hexaware (software engineering) and team leadership, with hands-on SQL, Linux and validation work. I'd welcome 15 minutes to share how I could support your GxP systems. Happy to send examples. Thank you, [Your name]",
+    "referral_ask": "Hi [Name], I'm applying for the Application Support Analyst (GxP) role at Acme Pharma. I have AstraZeneca GxP experience plus SQL, Linux and validation skills. If you think I'm a fit, would you be open to referring me? I can send my resume."
+  },
+  "recruiter": {
+    "score": 68,
+    "verdict": "Credible keyword and domain match for a GxP support role, but unquantified bullets, an overlapping-dates question, a retail current role and unclear work rights will cost interviews unless fixed.",
+    "how_a_recruiter_reads_you": "On the first pass you look like a real fit: AstraZeneca, MODA, Part 11, ALCOA+, change control and CSV all appear, and about 2.7 years of regulated experience clears the 2-year bar. Then I see two jobs running at the same time (Hexaware from Jan 2022 and AstraZeneca from Jul 2022, both ending Aug 2024), a gap to Mar 2025, a current job as a hospitality team leader, and a page of founder and side projects. I start to wonder whether you want support work or want to run a startup. With no numbers anywhere and no stated right to work in the UK, I would only phone you if the pipeline were thin.",
+    "top5_missing_keywords": [
+      {
+        "keyword": "SQL (in the experience bullets, not just the skills list)",
+        "why_it_matters": "SQL is a hard requirement and ATS and recruiters search the whole document. Right now it appears only in the skills list, and none of the AstraZeneca bullets show you querying, troubleshooting or reporting from a database.",
+        "honest_status": "have_evidence_add_it"
+      },
+      {
+        "keyword": "Linux (with a concrete task)",
+        "why_it_matters": "Required by the JD. 'Servers behind them' is vague, and Linux appears only in the skills list. A hiring manager will ask what you actually did on those servers.",
+        "honest_status": "adjacent_reframe"
+      },
+      {
+        "keyword": "ETL (in a bullet)",
+        "why_it_matters": "Required by the JD. 'Production data pipelines' and the Hexaware data-migration work are the evidence, but the word ETL only sits in the skills list.",
+        "honest_status": "have_evidence_add_it"
+      },
+      {
+        "keyword": "Validation deliverables: IQ/OQ/PQ, UAT, test scripts, traceability matrix, validation summary report",
+        "why_it_matters": "'Computer-system validation' is claimed, but nothing shows you wrote or executed validation documents. For a GxP support role, that is the first thing an interviewer will probe.",
+        "honest_status": "adjacent_reframe"
+      },
+      {
+        "keyword": "Incident/ticket management and SLAs (e.g. ServiceNow, priority levels, root cause)",
+        "why_it_matters": "This is an Application Support Analyst role, and your bullets describe 'supported' and 'worked with' but never incident handling, ticket volumes, response times or tools. ITIL appears only in the skills list.",
+        "honest_status": "real_gap_build_it"
+      }
+    ],
+    "biggest_risks": [
+      "Overlapping dates: Hexaware (Jan 2022 – Aug 2024) and AstraZeneca (Jul 2022 – Aug 2024) run concurrently, and this reads as either a dating error or moonlighting. If you were a Hexaware employee deployed to AstraZeneca, say so on the page. If not, expect a background-check question.",
+      "No metrics anywhere: no ticket volumes, users supported, systems uptime, release counts, records migrated, or turnaround times. 'A dozen other validated applications' and '25+ systems' are the only numbers, and they describe scope, not results.",
+      "Current role is front-line hospitality (Jockey Club, Mar 2025 – Present) and the Aug 2024 – Mar 2025 gap is unexplained. It looks like a move away from the field.",
+      "Work rights are unclear. You are in Liverpool with Indian experience. State visa or right-to-work status plainly, because UK recruiters will screen on it first.",
+      "Project dilution: five side projects, two founder titles, and an AI-agent SaaS crowd out the GxP story. A GxP hiring manager may read you as a founder who will leave, or as a developer rather than a support analyst. The headline ('Software & Data Engineer · Application Support · AI Systems') makes the same mistake by trying to be three people.",
+      "Title mismatch: 'Quality Control Analyst / Data Analyst' at AstraZeneca does not say application support, even though the content is support work. Some screeners will filter you out on title alone.",
+      "Hard-to-verify claims: no LinkedIn link, and the 2026 project dates, the 'three active collaborations' and the Google Cloud Cup entry look like padding next to a thin regulated-IT record.",
+      "Summary says 'three years' while the dated experience totals about 2 years 8 months. Make the numbers consistent."
+    ],
+    "quick_wins": [
+      "Rewrite the headline to match the role: 'Application Support Analyst · GxP / 21 CFR Part 11 · SQL, Linux, ETL'. Drop the AI and software-engineer framing for this application.",
+      "Fix or explain the AstraZeneca/Hexaware overlap, e.g. 'Hexaware Technologies, deployed at AstraZeneca', if that is accurate.",
+      "Add 4–6 real numbers to the AstraZeneca bullets: tickets handled per month, users or sites supported, release or upgrade scope, records migrated, issue turnaround time. Use only figures you can defend.",
+      "Put SQL, Linux and ETL into specific bullets with a concrete task each, e.g. what you queried or reported on, which Linux servers you administered, which pipeline you ran and what it moved. Only add what you actually did.",
+      "Add validation specifics to the 3.1.2 to 3.1.4 upgrade bullet: which documents you authored or executed (test scripts, UAT, impact assessment, validation summary), and who signed off. Leave out any you did not touch.",
+      "Cut the projects section to one or two items, with Novrant AI at most, and delete Gram & Graft, FairSell and one of the client apps for this application.",
+      "Reframe the Jockey Club role in one line, noting shift and process ownership and a measurable result, and add a one-line note explaining the Aug 2024 – Mar 2025 gap.",
+      "Add a work-rights line ('Eligible to work in the UK' or visa type and expiry) and a LinkedIn URL.",
+      "Make the summary's years of experience match the dates, and lead it with GxP application support rather than founding a company."
+    ]
+  },
+  "interview": {
+    "questions": [
+      {
+        "question": "You list the MODA 3.1.2 to 3.1.4 upgrade through change control and computer-system validation. Walk me through it. What was in your validation scope, what evidence did you produce, and how did you show audit trails, e-signatures and sample traceability still worked afterwards? What would you have done differently?",
+        "why_you_ask": "Validation and 21 CFR Part 11 are the core of this role, and the resume claims them in one line without detail. I want to know whether the candidate understood the validation mechanics or just supported a project that someone else validated. The 'what would you do differently' part tests honesty and depth.",
+        "perfect_answer": "I'll separate what I did directly from the framework around it. At AstraZeneca I supported MODA, our QC-microbiology system, across 3.1.2 and 3.1.4, alongside twelve other business-critical applications in a group of 25+ validated GxP systems. The upgrade went through formal change control and computer-system validation, and the rule was that no validated workflow could break. My approach is risk-based. I start from the intended use: sample scheduling, paperless capture, trending and reporting. Then I ask which of those functions the release touched and which Part 11 controls sit under them: audit trail, e-signature and sample traceability. Those controls get the heaviest regression testing, because they are what an inspector would look at first. In practice that means executing the same workflow before and after on real scenarios and checking that each action still produces an attributable, time-stamped audit entry, that signatures still carry their meaning, and that a sample can still be traced end to end. The ALCOA+ principles are my checklist for that: attributable, legible, contemporaneous, original, accurate, plus complete, consistent, enduring and available. Anything that deviated would go back through change control instead of being fixed informally. [Add here, only if true, the specific parts you personally wrote or executed, such as test scripts, UAT, release notes or post-release checks.] On what I'd do differently, I'd write the traceability from requirement to test result more explicitly and earlier, so the evidence pack is easy to review. I'd rather say that than claim the process was perfect. If this role has its own validation lifecycle, I'd read your SOPs and templates in week one and follow them exactly instead of assuming mine are the same.",
+        "traps_to_avoid": "Do not invent test counts, IQ/OQ/PQ document names, downtime figures or tool names such as a specific validation platform that are not in the resume. Do not claim to have authored the validation plan unless true. Do not recite Part 11 clauses without tying them to what was tested.",
+        "evidence_used": [
+          "Kept 25+ validated GxP systems supported and enhanced, including MODA 3.1.2 and 3.1.4 and twelve other applications",
+          "Completed the 3.1.2 to 3.1.4 upgrade without breaking any validated workflow through formal change control and computer-system validation",
+          "Protected audit trails, e-signatures and sample traceability by keeping every change inside 21 CFR Part 11 and ALCOA+ rules",
+          "Kept QC-microbiology data in MODA current via sample scheduling, paperless capture, trending and reporting"
+        ]
+      },
+      {
+        "question": "A nightly ETL job feeding a QC trending report finished green, but the report is missing yesterday's results and row counts don't match the source. You're on a Linux server and have SQL access. Take me through your diagnosis step by step, and then how you fix it without compromising the validated state. Be honest about which parts you've done hands-on and which you'd need to learn here.",
+        "why_you_ask": "SQL, Linux and ETL are required, but the resume shows them mostly as skills-list items. The AstraZeneca bullets mention production data pipelines and servers, and the Hexaware bullets mention data migration. I want to see real troubleshooting method and how the candidate handles a gap in tool-specific depth.",
+        "perfect_answer": "First, scope the problem before touching anything: which dates and records are missing, and is it all sources or one? Then I compare counts and keys between source and target in SQL for the affected window to see whether rows were dropped, filtered out or never extracted. Next I check the job's logs and exit status on the Linux server, because a green status can hide partial loads. I look at the run time, file availability, permissions and disk space, and whether an upstream file or feed arrived late. I also check whether a credential or access change broke a step. I have handled CyberArk accessor changes and SAP file administration in production, so I know that's a real cause of silent failures. Then I decide on the fix. In a validated system I don't patch data directly in the database. I raise an incident, record what happened, and if the fix involves a code, config or data correction, I take it through change control or the data-correction procedure so the audit trail stays intact. After the rerun I reconcile counts again and confirm the report is right, and I note the root cause so it doesn't recur. On my depth: I've done data migration and validation of arrival at Hexaware and pipeline and server support at AstraZeneca, and SQL and Linux are core tools for me. I haven't named a specific ETL scheduler or tool in my experience, so if your stack uses one I haven't touched, I would learn it from the job definitions and run history, starting with how a failed run is logged and restarted. The troubleshooting method carries over to any of them.",
+        "traps_to_avoid": "Do not name ETL tools, shell commands or schedulers as things you've used if they aren't in the background. Do not suggest fixing data directly in production without change control. Do not overstate Linux depth. Say what you did: support of servers and file handling.",
+        "evidence_used": [
+          "Kept production data pipelines and their servers running by handling CyberArk accessor changes and SAP file administration",
+          "Moved enterprise client data between systems and confirmed it arrived correctly on service-enhancement and data-migration projects at Hexaware",
+          "Tuned slow processes and handled application support and troubleshooting",
+          "Skills: SQL, Linux servers, ETL, data pipelines, Oracle, PostgreSQL",
+          "Change control and Part 11 / ALCOA+ discipline"
+        ]
+      },
+      {
+        "question": "Your most recent role is Team Leader at a venue, and you're also running your own AI product company. Convince me your GxP application support skills are current. Then give me a scenario: a QC user says a signed record in a validated system looks wrong, and an entry may be missing from the audit trail. What do you do in the first hour, and what do you refuse to do?",
+        "why_you_ask": "The candidate's latest role is outside regulated IT, and the founder work is unregulated and solo. I need to know whether the GxP judgement is still there, particularly the instinct to treat a possible data integrity issue as more than a support ticket.",
+        "perfect_answer": "I'll be direct: my most recent job is outside regulated IT, and the AI product work is not GxP. My regulated experience is the AstraZeneca work supporting 25+ validated systems under Part 11 and ALCOA+. I'd expect to be rusty on any site-specific SOPs, and I'd read them first. What I'd rely on is the discipline, which doesn't fade. On your scenario, in the first hour I preserve the evidence. I don't modify, refresh or retest the record in a way that could alter it. I capture the record ID, the user, the timestamps, screenshots and the audit trail view as it stands. I check what the system shows, meaning who did what and when, and compare it with what the user reports. I confirm the user's account and signature meaning are intact. Then I raise it formally as an incident and flag it to QA and the system owner immediately, because a possible audit-trail gap is a data integrity concern, not a routine fix. QA decides whether it becomes a deviation. I work with them and IT to find the cause, which might be a configuration issue, a release effect or a reporting display problem, instead of guessing. What I refuse to do is edit the record or database directly, backfill or recreate audit entries, delete anything, or close the ticket as user error without evidence. Any correction goes through change control or the approved data-correction process, and the whole sequence is documented contemporaneously. That's how I'd keep ALCOA+ intact, and it's the same standard I applied keeping audit trails, e-signatures and traceability protected through each release at AstraZeneca.",
+        "traps_to_avoid": "Do not be defensive about the non-pharma role or pretend it was GxP-relevant. Do not claim you have handled a real data integrity deviation unless you have. Do not propose quick database fixes. Do not name specific SOP numbers or ticketing tools that aren't in the background.",
+        "evidence_used": [
+          "Team Leader at The Jockey Club (non-regulated)",
+          "Novrant AI founder work (not GxP)",
+          "Protected audit trails, e-signatures and sample traceability through each release under 21 CFR Part 11 and ALCOA+",
+          "Provided day-to-day application support for 25+ validated GxP systems",
+          "Worked with QC, microbiology and IT to clear recurring issues",
+          "Change control experience"
+        ]
+      }
+    ]
+  },
+  "rewrite": [
+    {
+      "kind": "role",
+      "title": "Team Leader",
+      "company": "The Jockey Club · Liverpool, United Kingdom",
+      "dates": "Mar 2025 – Present",
+      "after": [
+        "Lead a front-line team and own the numbers the venue is measured on by planning each shift.",
+        "Cut the time new starters take to get up to speed by training them.",
+        "Keep the team pulling together through busy events by settling the day's problems on the floor."
+      ],
+      "before": [
+        "Lead a front-line team, plan the shift, and own the numbers the venue is measured on.",
+        "Train new starters and cut the time it takes them to get up to speed.",
+        "Settle the day's problems on the floor and keep the team pulling together through busy events."
+      ]
+    },
+    {
+      "kind": "role",
+      "title": "Quality Control Analyst / Data Analyst",
+      "company": "AstraZeneca · Chennai, India",
+      "dates": "Jul 2022 – Aug 2024",
+      "after": [
+        "Kept 25+ validated GxP systems supported and enhanced, including MODA across versions 3.1.2 and 3.1.4 and twelve other business-critical applications, by providing day-to-day application support.",
+        "Kept QC-microbiology data in MODA current for the QC teams by running sample scheduling, paperless capture, trending and reporting.",
+        "Protected audit trails, e-signatures and sample traceability through each release by keeping every change inside 21 CFR Part 11 and ALCOA+ rules.",
+        "Completed the 3.1.2 to 3.1.4 upgrade without breaking any validated workflow by taking it through formal change control and computer-system validation.",
+        "Kept production data pipelines and their servers running by handling CyberArk accessor changes and SAP file administration.",
+        "Kept the systems stable by working with QC, microbiology and IT to clear recurring issues and writing technical notes and performance checks."
+      ],
+      "before": [
+        "Supported and enhanced the global MODA environmental-monitoring platform across versions 3.1.2 and 3.1.4, plus twelve other business-critical applications, as part of a portfolio of 25+ validated GxP systems.",
+        "Ran the day-to-day QC-microbiology data in MODA: sample scheduling, paperless capture, trending, and the reports the QC teams depended on.",
+        "Kept every change inside 21 CFR Part 11 and ALCOA+ rules, protecting audit trails, e-signatures and sample traceability through each release.",
+        "Took the 3.1.2 to 3.1.4 upgrade through formal change control and computer-system validation without breaking any validated workflow.",
+        "Built and maintained production data pipelines and the servers behind them, including CyberArk accessor changes and SAP file administration.",
+        "Worked with QC, microbiology and IT to clear recurring issues, and wrote the technical notes and performance checks that kept the systems stable."
+      ]
+    },
+    {
+      "kind": "role",
+      "title": "Associate Software Engineer",
+      "company": "Hexaware Technologies · Chennai, India",
+      "dates": "Jan 2022 – Aug 2024",
+      "after": [
+        "Moved enterprise client data between systems and confirmed it arrived correctly by working on service-enhancement and data-migration projects.",
+        "Helped applications hold up under heavier load by handling application support and troubleshooting and tuning slow processes.",
+        "Turned tickets around under tight deadlines, earning recognition from clients and managers, by delivering against Agile sprints."
+      ],
+      "before": [
+        "Worked on service-enhancement and data-migration projects for enterprise clients, moving data between systems and checking it arrived correctly.",
+        "Handled application support and troubleshooting, and tuned slow processes so they held up under heavier load.",
+        "Delivered against Agile sprints and was picked out by clients and managers for turning tickets around under tight deadlines."
+      ]
+    },
+    {
+      "kind": "project",
+      "title": "Novrant AI · Founder novrantai.com",
+      "company": "",
+      "dates": "2024 – Present",
+      "after": [
+        "Runs 50+ AI agents across 250+ job boards by scoring each role against a candidate's CV before applying and sending follow-up outreach to contacts it finds.",
+        "Built the full product solo by using FastAPI, Jinja2 and HTMX, SQLite, Playwright browser automation and Claude for scoring and copy.",
+        "Runs as a paid product on three tiers, with three active collaborations, backed by an internal billing and invoicing tool for clients."
+      ],
+      "before": [
+        "Autonomous job-application SaaS · formerly Jobot Job-application platform that runs 50+ AI agents across 250+ job boards, scoring each role against a candidate's CV before applying and sending follow-up outreach to contacts it finds.",
+        "Built the full stack solo: FastAPI with a Jinja2 and HTMX frontend, SQLite, Playwright browser automation, and Claude for scoring and copy.",
+        "Runs as a paid product on three tiers, with an internal billing and invoicing tool for clients; three active collaborations in progress."
+      ]
+    },
+    {
+      "kind": "project",
+      "title": "Hospital Management System client project",
+      "company": "Shreya Hospital · Bengaluru, India",
+      "dates": "2026",
+      "after": [
+        "Replaced the manual front desk of a paper-based multispecialty hospital by building an all-in-one app and website.",
+        "Brought booking, rota, bed allocation and billing into one system by building voice-based appointments, a doctors' rota, acuity-based bed allocation, payments and insurance claims.",
+        "Let the hospital try the system before committing to rollout by shipping a live, callable demo."
+      ],
+      "before": [
+        "All-in-one app and website for a multispecialty hospital that still runs on paper, built to replace the manual front desk.",
+        "Covers voice-based appointment booking, a doctors' rota, acuity-based bed allocation, payments and insurance claims.",
+        "Shipping a live, callable demo the hospital can try before they commit to a rollout."
+      ]
+    }
+  ],
+  "originalSummary": "Software and data engineer with three years across regulated pharmaceutical IT, data analytics and full-stack product work. At AstraZeneca I supported the global MODA environmental-monitoring platform and a dozen other validated applications, working inside 21 CFR Part 11, ALCOA+ and GxP controls. Alongside that I founded Novrant AI and build software for local businesses, so I am used to carrying a system the whole way: the database, the backend, the server it runs on and the screen a person actually touches. I work mainly in Python and JavaScript, ship on a weekly cadence, and care about things that keep running after launch day.",
+  "newSummary": "Application support and data engineer with three years in regulated pharmaceutical IT. Supported the global MODA platform and a dozen other validated applications under GxP, 21 CFR Part 11 and ALCOA+ controls. Experienced in computer-system validation, change control and production data pipelines. Founder of Novrant AI, building full-stack products in Python and JavaScript.",
+  "headline": {
+    "before": "Software & Data Engineer · Application Support · AI Systems",
+    "after": "Application Support Analyst (GxP) | SQL, Validation, Linux"
+  },
+  "model": {
+    "name": "Shashank Banavara Suresh",
+    "headline": "Application Support Analyst (GxP) | SQL, Validation, Linux",
+    "contact": "Bengaluru, India | +91 99000 99767 · +44 7823 706272 | Shashankbs_@outlook.com | github.com/ShashankG-G | novrantai.com",
+    "summary": "Application support and data engineer with three years in regulated pharmaceutical IT. Supported the global MODA platform and a dozen other validated applications under GxP, 21 CFR Part 11 and ALCOA+ controls. Experienced in computer-system validation, change control and production data pipelines. Founder of Novrant AI, building full-stack products in Python and JavaScript.",
+    "skills": [
+      {
+        "label": "Languages",
+        "items": [
+          "SQL",
+          "Python",
+          "Java",
+          "C",
+          "C++",
+          "JavaScript"
+        ],
+        "s": 3.5
+      },
+      {
+        "label": "Regulated IT",
+        "items": [
+          "computer-system validation",
+          "GxP / GMP",
+          "21 CFR Part 11",
+          "ALCOA+",
+          "change control"
+        ],
+        "s": 3.5
+      },
+      {
+        "label": "Infrastructure",
+        "items": [
+          "Linux servers",
+          "Git & GitHub",
+          "Render",
+          "Railway",
+          "Vercel",
+          "SAP",
+          "CyberArk"
+        ],
+        "s": 3
+      },
+      {
+        "label": "Data",
+        "items": [
+          "data pipelines",
+          "ETL",
+          "Pandas",
+          "SQLite",
+          "PostgreSQL",
+          "Oracle",
+          "analytics"
+        ],
+        "s": 2
+      },
+      {
+        "label": "Web & API",
+        "items": [
+          "FastAPI",
+          "React",
+          "HTMX",
+          "Jinja2",
+          "REST",
+          "Playwright"
+        ],
+        "s": 0
+      },
+      {
+        "label": "AI & Automation",
+        "items": [
+          "Claude / LLM integration",
+          "browser agents",
+          "multi-agent systems",
+          "prompt design"
+        ],
+        "s": 0
+      },
+      {
+        "label": "Ways of working",
+        "items": [
+          "Agile",
+          "ITIL",
+          "team leadership",
+          "client and stakeholder handling"
+        ],
+        "s": 0
+      }
+    ],
+    "experience": [
+      {
+        "title": "Team Leader",
+        "company": "The Jockey Club · Liverpool, United Kingdom",
+        "header": "Team Leader | The Jockey Club · Liverpool, United Kingdom",
+        "lines": [
+          "Team Leader",
+          "The Jockey Club · Liverpool, United Kingdom"
+        ],
+        "dates": "Mar 2025 – Present",
+        "bullets": [
+          "Lead a front-line team and own the numbers the venue is measured on by planning each shift.",
+          "Cut the time new starters take to get up to speed by training them.",
+          "Keep the team pulling together through busy events by settling the day's problems on the floor."
+        ],
+        "raw": {
+          "header": "Team Leader | The Jockey Club · Liverpool, United Kingdom",
+          "lines": [
+            "Team Leader",
+            "The Jockey Club · Liverpool, United Kingdom"
+          ],
+          "start": {
+            "y": 2025,
+            "m": 3
+          },
+          "end": {
+            "y": 9999,
+            "m": 12,
+            "present": true
+          },
+          "bullets": [
+            "Lead a front-line team, plan the shift, and own the numbers the venue is measured on.",
+            "Train new starters and cut the time it takes them to get up to speed.",
+            "Settle the day's problems on the floor and keep the team pulling together through busy events."
+          ],
+          "rawDate": "Mar 2025 – Present",
+          "rawStart": "Mar 2025",
+          "rawEnd": "Present",
+          "sub": true,
+          "title": "Team Leader",
+          "company": "The Jockey Club · Liverpool, United Kingdom"
+        },
+        "rel": 0
+      },
+      {
+        "title": "Quality Control Analyst / Data Analyst",
+        "company": "AstraZeneca · Chennai, India",
+        "header": "Quality Control Analyst / Data Analyst | AstraZeneca · Chennai, India",
+        "lines": [
+          "Quality Control Analyst / Data Analyst",
+          "AstraZeneca · Chennai, India"
+        ],
+        "dates": "Jul 2022 – Aug 2024",
+        "bullets": [
+          "Kept 25+ validated GxP systems supported and enhanced, including MODA across versions 3.1.2 and 3.1.4 and twelve other business-critical applications, by providing day-to-day application support.",
+          "Kept QC-microbiology data in MODA current for the QC teams by running sample scheduling, paperless capture, trending and reporting.",
+          "Protected audit trails, e-signatures and sample traceability through each release by keeping every change inside 21 CFR Part 11 and ALCOA+ rules.",
+          "Completed the 3.1.2 to 3.1.4 upgrade without breaking any validated workflow by taking it through formal change control and computer-system validation.",
+          "Kept production data pipelines and their servers running by handling CyberArk accessor changes and SAP file administration.",
+          "Kept the systems stable by working with QC, microbiology and IT to clear recurring issues and writing technical notes and performance checks."
+        ],
+        "raw": {
+          "header": "Quality Control Analyst / Data Analyst | AstraZeneca · Chennai, India",
+          "lines": [
+            "Quality Control Analyst / Data Analyst",
+            "AstraZeneca · Chennai, India"
+          ],
+          "start": {
+            "y": 2022,
+            "m": 7
+          },
+          "end": {
+            "y": 2024,
+            "m": 8
+          },
+          "bullets": [
+            "Supported and enhanced the global MODA environmental-monitoring platform across versions 3.1.2 and 3.1.4, plus twelve other business-critical applications, as part of a portfolio of 25+ validated GxP systems.",
+            "Ran the day-to-day QC-microbiology data in MODA: sample scheduling, paperless capture, trending, and the reports the QC teams depended on.",
+            "Kept every change inside 21 CFR Part 11 and ALCOA+ rules, protecting audit trails, e-signatures and sample traceability through each release.",
+            "Took the 3.1.2 to 3.1.4 upgrade through formal change control and computer-system validation without breaking any validated workflow.",
+            "Built and maintained production data pipelines and the servers behind them, including CyberArk accessor changes and SAP file administration.",
+            "Worked with QC, microbiology and IT to clear recurring issues, and wrote the technical notes and performance checks that kept the systems stable."
+          ],
+          "rawDate": "Jul 2022 – Aug 2024",
+          "rawStart": "Jul 2022",
+          "rawEnd": "Aug 2024",
+          "sub": true,
+          "title": "Quality Control Analyst / Data Analyst",
+          "company": "AstraZeneca · Chennai, India"
+        },
+        "rel": 10
+      },
+      {
+        "title": "Associate Software Engineer",
+        "company": "Hexaware Technologies · Chennai, India",
+        "header": "Associate Software Engineer | Hexaware Technologies · Chennai, India",
+        "lines": [
+          "Associate Software Engineer",
+          "Hexaware Technologies · Chennai, India"
+        ],
+        "dates": "Jan 2022 – Aug 2024",
+        "bullets": [
+          "Moved enterprise client data between systems and confirmed it arrived correctly by working on service-enhancement and data-migration projects.",
+          "Helped applications hold up under heavier load by handling application support and troubleshooting and tuning slow processes.",
+          "Turned tickets around under tight deadlines, earning recognition from clients and managers, by delivering against Agile sprints."
+        ],
+        "raw": {
+          "header": "Associate Software Engineer | Hexaware Technologies · Chennai, India",
+          "lines": [
+            "Associate Software Engineer",
+            "Hexaware Technologies · Chennai, India"
+          ],
+          "start": {
+            "y": 2022,
+            "m": 1
+          },
+          "end": {
+            "y": 2024,
+            "m": 8
+          },
+          "bullets": [
+            "Worked on service-enhancement and data-migration projects for enterprise clients, moving data between systems and checking it arrived correctly.",
+            "Handled application support and troubleshooting, and tuned slow processes so they held up under heavier load.",
+            "Delivered against Agile sprints and was picked out by clients and managers for turning tickets around under tight deadlines."
+          ],
+          "rawDate": "Jan 2022 – Aug 2024",
+          "rawStart": "Jan 2022",
+          "rawEnd": "Aug 2024",
+          "sub": true,
+          "title": "Associate Software Engineer",
+          "company": "Hexaware Technologies · Chennai, India"
+        },
+        "rel": 0
+      }
+    ],
+    "projects": [
+      {
+        "title": "Novrant AI · Founder novrantai.com",
+        "sub": "",
+        "dates": "2024 – Present",
+        "bullets": [
+          "Runs 50+ AI agents across 250+ job boards by scoring each role against a candidate's CV before applying and sending follow-up outreach to contacts it finds.",
+          "Built the full product solo by using FastAPI, Jinja2 and HTMX, SQLite, Playwright browser automation and Claude for scoring and copy.",
+          "Runs as a paid product on three tiers, with three active collaborations, backed by an internal billing and invoicing tool for clients."
+        ]
+      },
+      {
+        "title": "Hospital Management System client project",
+        "sub": "Shreya Hospital · Bengaluru, India",
+        "dates": "2026",
+        "bullets": [
+          "Replaced the manual front desk of a paper-based multispecialty hospital by building an all-in-one app and website.",
+          "Brought booking, rota, bed allocation and billing into one system by building voice-based appointments, a doctors' rota, acuity-based bed allocation, payments and insurance claims.",
+          "Let the hospital try the system before committing to rollout by shipping a live, callable demo."
+        ]
+      },
+      {
+        "title": "Other client and venture work",
+        "sub": "",
+        "dates": "",
+        "bullets": [
+          "Also delivered: Gym Management System client project (Bhoomi Fitness), 2026; Gram & Graft (Clean-protein D2C brand), 2025; FairSell Google Cloud AI Builder Cup 2026 (Mis-selling compliance agent), 2026."
+        ],
+        "compressed": true
+      }
+    ],
+    "education": [
+      {
+        "line": "MSc, Big Data and High-Performance Computing",
+        "sub": "University of Liverpool, United Kingdom",
+        "dates": "2024 – Present"
+      },
+      {
+        "line": "BCA, Computer Network and Architecture",
+        "sub": "KLE Society's Degree College, Bengaluru",
+        "dates": "2019 – 2022"
+      },
+      {
+        "line": "Pre-University, Physics / Chemistry / Maths / Computer Science",
+        "sub": "Sharada PU College, Mangalore",
+        "dates": "2018 – 2019"
+      }
+    ],
+    "certifications": [
+      "AI Engineering (Coursiv)",
+      "AI Prompt Engineering (Coursiv)",
+      "Machine Learning (MATLAB)",
+      "Advanced ASP.NET",
+      "Project Management (PMI-affiliated)"
+    ],
+    "languages": [
+      "IELTS 8.0",
+      "English",
+      "Hindi",
+      "Kannada",
+      "Marathi",
+      "Irish"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+Data / AI Engineer (Python)
+About the role
+We are building regulated-industry data products and need an engineer who can own pipelines and LLM features end to end.
+Responsibilities
+- Design and operate ETL / data pipelines in Python and SQL, orchestrated with Airflow
+- Build RAG and LLM features with evaluation harnesses and prompt engineering
+- Containerise services with Docker and deploy on GCP or AWS using CI/CD (GitHub Actions)
+- Model data in PostgreSQL and BigQuery, and expose it through FastAPI REST APIs
+- Work with quality and compliance teams to keep systems validated
+Requirements
+- 3+ years of professional experience in data or software engineering
+- Strong Python and SQL, PostgreSQL
+- Experience with Airflow, Docker, and a cloud platform (GCP, AWS or Azure)
+- Experience with LLM, RAG, and prompt engineering
+- Bachelor's degree in Computer Science or related field
+- Right to work in the UK
+Nice to have
+- Spark, dbt, Kafka, Kubernetes, Terraform
+- GxP, 21 CFR Part 11 or computer system validation experience
+- Playwright test automation

@@ -1,0 +1,10 @@
+Application Support Analyst (GxP)
+Responsibilities
+- Support validated GxP applications and manage change control
+- Maintain data pipelines and SQL reports
+- Ensure 21 CFR Part 11 and ALCOA+ compliance
+Requirements
+- 2+ years application support in a regulated environment
+- SQL, Oracle, Linux
+- Computer system validation, ITIL
+- Bachelor's degree

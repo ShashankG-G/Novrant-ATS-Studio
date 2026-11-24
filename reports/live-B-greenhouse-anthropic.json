@@ -1,0 +1,2939 @@
+{
+  "warnings": [],
+  "claude": {
+    "used": true,
+    "calls": 4,
+    "inTokens": 7700,
+    "outTokens": 15915
+  },
+  "file": {
+    "type": "pdf",
+    "signals": {
+      "pages": 2,
+      "columns": false,
+      "columnSplit": null,
+      "columnLines": 5,
+      "images": 0,
+      "textboxes": 0,
+      "tables": 0,
+      "nativeColumns": 1,
+      "headerText": "",
+      "footerText": "Shashank Banavara Suresh · Curriculum Vitae  Page 2 of 2\nShashank Banavara Suresh · Curriculum Vitae  Page 1 of 2",
+      "headerHasContact": false,
+      "footerHasContact": false,
+      "bodyHasContact": true,
+      "hidden": {
+        "white": [],
+        "tiny": [],
+        "vanish": []
+      },
+      "icons": 0,
+      "textLayer": true,
+      "imageOnly": false,
+      "chars": 5631
+    }
+  },
+  "ats": {
+    "id": "greenhouse",
+    "name": "Greenhouse",
+    "confidence": "likely",
+    "via": "seed-table",
+    "evidence": "boards.greenhouse.io/anthropic",
+    "ranking": "No automatic reject score by default: a human reviews your application. Parse failures still blank the pre-filled fields and hurt search. Readable context (keywords inside experience bullets) wins reviewers.",
+    "knockouts": [
+      "custom application questions"
+    ]
+  },
+  "before": {
+    "fidelity": 89.6,
+    "issues": [
+      {
+        "sev": "medium",
+        "code": "SPLIT_HEADING",
+        "msg": "Two section headings share one line (side-by-side blocks). Parsers cannot tell which content belongs to which heading.",
+        "fix": "Give each section its own heading line."
+      }
+    ],
+    "notes": [
+      "footer band skipped"
+    ],
+    "parts": [
+      {
+        "key": "name",
+        "w": 8,
+        "frac": null,
+        "detail": ""
+      },
+      {
+        "key": "email",
+        "w": 10,
+        "frac": 1,
+        "detail": ""
+      },
+      {
+        "key": "phone",
+        "w": 6,
+        "frac": 1,
+        "detail": ""
+      },
+      {
+        "key": "links",
+        "w": 2,
+        "frac": null,
+        "detail": ""
+      },
+      {
+        "key": "experience",
+        "w": 30,
+        "frac": 1,
+        "detail": ""
+      },
+      {
+        "key": "bullets",
+        "w": 12,
+        "frac": 1,
+        "detail": "0 of 12 bullets not attributed to a job"
+      },
+      {
+        "key": "projects",
+        "w": 8,
+        "frac": 1,
+        "detail": "5 project(s) in a section this ATS does not recognise"
+      },
+      {
+        "key": "education",
+        "w": 8,
+        "frac": 1,
+        "detail": ""
+      },
+      {
+        "key": "skills",
+        "w": 10,
+        "frac": 1,
+        "detail": "0 skills not captured in Skills field"
+      },
+      {
+        "key": "order",
+        "w": 8,
+        "frac": 1,
+        "detail": "reading order integrity"
+      }
+    ],
+    "match": {
+      "score": 45.1,
+      "components": {
+        "required": 0.39875,
+        "preferred": 0.175,
+        "title": 0.32000000000000006,
+        "years": 1,
+        "education": 1,
+        "context": 0.4
+      },
+      "yearsFound": 4.3,
+      "items": [
+        {
+          "canonical": "python",
+          "soft": false,
+          "count": 2,
+          "terms": [
+            "python"
+          ],
+          "weight": 3.5,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "python": "Python"
+          },
+          "ev": {
+            "status": "listed",
+            "credit": 0.8,
+            "where": "skills"
+          },
+          "indexed": true
+        },
+        {
+          "canonical": "rest api",
+          "soft": false,
+          "count": 2,
+          "terms": [
+            "rest api",
+            "rest"
+          ],
+          "weight": 3.5,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "rest api": "REST API",
+            "rest": "REST"
+          },
+          "ev": {
+            "status": "listed",
+            "credit": 0.8,
+            "where": "skills"
+          },
+          "indexed": true
+        },
+        {
+          "canonical": "kubernetes",
+          "soft": false,
+          "count": 2,
+          "terms": [
+            "kubernetes"
+          ],
+          "weight": 3.5,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "kubernetes": "Kubernetes"
+          },
+          "ev": {
+            "status": "missing",
+            "credit": 0,
+            "where": null
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "postgresql",
+          "soft": false,
+          "count": 2,
+          "terms": [
+            "postgresql"
+          ],
+          "weight": 3.5,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "postgresql": "PostgreSQL"
+          },
+          "ev": {
+            "status": "proven",
+            "credit": 1,
+            "where": "experience"
+          },
+          "indexed": true
+        },
+        {
+          "canonical": "sql",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "sql"
+          ],
+          "weight": 3,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "sql": "SQL"
+          },
+          "ev": {
+            "status": "listed",
+            "credit": 0.8,
+            "where": "skills"
+          },
+          "indexed": true
+        },
+        {
+          "canonical": "docker",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "docker"
+          ],
+          "weight": 3,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "docker": "Docker"
+          },
+          "ev": {
+            "status": "missing",
+            "credit": 0,
+            "where": null
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "pytest",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "pytest"
+          ],
+          "weight": 3,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "pytest": "pytest"
+          },
+          "ev": {
+            "status": "missing",
+            "credit": 0,
+            "where": null
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "api design",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "api design"
+          ],
+          "weight": 3,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "api design": "API design"
+          },
+          "ev": {
+            "status": "adjacent",
+            "credit": 0.35,
+            "where": "rest api"
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "django",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "django"
+          ],
+          "weight": 2,
+          "required": true,
+          "bucket": "resp",
+          "display": {
+            "django": "Django"
+          },
+          "ev": {
+            "status": "adjacent",
+            "credit": 0.35,
+            "where": "fastapi"
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "fastapi",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "fastapi"
+          ],
+          "weight": 2,
+          "required": true,
+          "bucket": "resp",
+          "display": {
+            "fastapi": "FastAPI"
+          },
+          "ev": {
+            "status": "proven",
+            "credit": 1,
+            "where": "experience"
+          },
+          "indexed": true
+        },
+        {
+          "canonical": "microservices",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "microservices"
+          ],
+          "weight": 2,
+          "required": true,
+          "bucket": "resp",
+          "display": {
+            "microservices": "microservices"
+          },
+          "ev": {
+            "status": "missing",
+            "credit": 0,
+            "where": null
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "aws",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "aws"
+          ],
+          "weight": 2,
+          "required": true,
+          "bucket": "resp",
+          "display": {
+            "aws": "AWS"
+          },
+          "ev": {
+            "status": "adjacent",
+            "credit": 0.35,
+            "where": "gcp"
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "ci/cd",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "ci/cd"
+          ],
+          "weight": 2,
+          "required": true,
+          "bucket": "resp",
+          "display": {
+            "ci/cd": "CI/CD"
+          },
+          "ev": {
+            "status": "missing",
+            "credit": 0,
+            "where": null
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "kafka",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "kafka"
+          ],
+          "weight": 2,
+          "required": true,
+          "bucket": "resp",
+          "display": {
+            "kafka": "Kafka"
+          },
+          "ev": {
+            "status": "missing",
+            "credit": 0,
+            "where": null
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "redis",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "redis"
+          ],
+          "weight": 2,
+          "required": true,
+          "bucket": "resp",
+          "display": {
+            "redis": "Redis"
+          },
+          "ev": {
+            "status": "missing",
+            "credit": 0,
+            "where": null
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "graphql",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "graphql"
+          ],
+          "weight": 1,
+          "required": false,
+          "bucket": "preferred",
+          "display": {
+            "graphql": "GraphQL"
+          },
+          "ev": {
+            "status": "adjacent",
+            "credit": 0.35,
+            "where": "rest api"
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "terraform",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "terraform"
+          ],
+          "weight": 1,
+          "required": false,
+          "bucket": "preferred",
+          "display": {
+            "terraform": "Terraform"
+          },
+          "ev": {
+            "status": "missing",
+            "credit": 0,
+            "where": null
+          },
+          "indexed": false
+        }
+      ],
+      "gaps": [
+        {
+          "skill": "kubernetes",
+          "status": "missing",
+          "near": null,
+          "weight": 3.5
+        },
+        {
+          "skill": "docker",
+          "status": "missing",
+          "near": null,
+          "weight": 3
+        },
+        {
+          "skill": "pytest",
+          "status": "missing",
+          "near": null,
+          "weight": 3
+        },
+        {
+          "skill": "api design",
+          "status": "adjacent",
+          "near": "rest api",
+          "weight": 3
+        },
+        {
+          "skill": "django",
+          "status": "adjacent",
+          "near": "fastapi",
+          "weight": 2
+        },
+        {
+          "skill": "microservices",
+          "status": "missing",
+          "near": null,
+          "weight": 2
+        },
+        {
+          "skill": "aws",
+          "status": "adjacent",
+          "near": "gcp",
+          "weight": 2
+        },
+        {
+          "skill": "ci/cd",
+          "status": "missing",
+          "near": null,
+          "weight": 2
+        },
+        {
+          "skill": "kafka",
+          "status": "missing",
+          "near": null,
+          "weight": 2
+        },
+        {
+          "skill": "redis",
+          "status": "missing",
+          "near": null,
+          "weight": 2
+        }
+      ],
+      "listedOnly": [
+        "python",
+        "rest api",
+        "sql"
+      ],
+      "strengths": [
+        "postgresql",
+        "fastapi"
+      ]
+    },
+    "searches": {
+      "queries": [
+        {
+          "q": "python AND rest api",
+          "ok": true
+        },
+        {
+          "q": "python AND rest api AND kubernetes",
+          "ok": false
+        },
+        {
+          "q": "any 3 of (python, rest api, kubernetes, postgresql, sql)",
+          "ok": true
+        },
+        {
+          "q": "title ~ \"backend engineer\"",
+          "ok": false
+        },
+        {
+          "q": "python",
+          "ok": true
+        },
+        {
+          "q": "rest api",
+          "ok": true
+        },
+        {
+          "q": "kubernetes",
+          "ok": false
+        }
+      ],
+      "passed": 4,
+      "total": 7
+    },
+    "overall": 42.8
+  },
+  "allAtsBefore": [
+    {
+      "id": "workday",
+      "name": "Workday Recruiting",
+      "score": 80.9
+    },
+    {
+      "id": "taleo",
+      "name": "Oracle Taleo",
+      "score": 79.1
+    },
+    {
+      "id": "successfactors",
+      "name": "SAP SuccessFactors Recruiting",
+      "score": 80.3
+    },
+    {
+      "id": "icims",
+      "name": "iCIMS Talent Cloud",
+      "score": 88.9
+    },
+    {
+      "id": "greenhouse",
+      "name": "Greenhouse",
+      "score": 89.6
+    },
+    {
+      "id": "lever",
+      "name": "Lever",
+      "score": 89.6
+    },
+    {
+      "id": "smartrecruiters",
+      "name": "SmartRecruiters",
+      "score": 89.3
+    },
+    {
+      "id": "ashby",
+      "name": "Ashby",
+      "score": 89.7
+    },
+    {
+      "id": "oraclecloud",
+      "name": "Oracle Recruiting Cloud",
+      "score": 80.3
+    },
+    {
+      "id": "brassring",
+      "name": "IBM Kenexa BrassRing",
+      "score": 79.7
+    },
+    {
+      "id": "jobvite",
+      "name": "Jobvite",
+      "score": 88.7
+    },
+    {
+      "id": "workable",
+      "name": "Workable",
+      "score": 89.3
+    },
+    {
+      "id": "phenom",
+      "name": "Phenom",
+      "score": 89.3
+    },
+    {
+      "id": "eightfold",
+      "name": "Eightfold AI",
+      "score": 89.6
+    },
+    {
+      "id": "inhouse",
+      "name": "In-house / Custom portal",
+      "score": 80.3
+    }
+  ],
+  "jd": {
+    "company": "Anthropic",
+    "title": "Backend Engineer, Python",
+    "seniority": "mid",
+    "yearsRequired": 4,
+    "degreeReq": null,
+    "skills": [
+      {
+        "canonical": "python",
+        "soft": false,
+        "count": 2,
+        "terms": [
+          "python"
+        ],
+        "weight": 3.5,
+        "required": true,
+        "bucket": "required",
+        "display": {
+          "python": "Python"
+        }
+      },
+      {
+        "canonical": "rest api",
+        "soft": false,
+        "count": 2,
+        "terms": [
+          "rest api",
+          "rest"
+        ],
+        "weight": 3.5,
+        "required": true,
+        "bucket": "required",
+        "display": {
+          "rest api": "REST API",
+          "rest": "REST"
+        }
+      },
+      {
+        "canonical": "kubernetes",
+        "soft": false,
+        "count": 2,
+        "terms": [
+          "kubernetes"
+        ],
+        "weight": 3.5,
+        "required": true,
+        "bucket": "required",
+        "display": {
+          "kubernetes": "Kubernetes"
+        }
+      },
+      {
+        "canonical": "postgresql",
+        "soft": false,
+        "count": 2,
+        "terms": [
+          "postgresql"
+        ],
+        "weight": 3.5,
+        "required": true,
+        "bucket": "required",
+        "display": {
+          "postgresql": "PostgreSQL"
+        }
+      },
+      {
+        "canonical": "sql",
+        "soft": false,
+        "count": 1,
+        "terms": [
+          "sql"
+        ],
+        "weight": 3,
+        "required": true,
+        "bucket": "required",
+        "display": {
+          "sql": "SQL"
+        }
+      },
+      {
+        "canonical": "docker",
+        "soft": false,
+        "count": 1,
+        "terms": [
+          "docker"
+        ],
+        "weight": 3,
+        "required": true,
+        "bucket": "required",
+        "display": {
+          "docker": "Docker"
+        }
+      },
+      {
+        "canonical": "pytest",
+        "soft": false,
+        "count": 1,
+        "terms": [
+          "pytest"
+        ],
+        "weight": 3,
+        "required": true,
+        "bucket": "required",
+        "display": {
+          "pytest": "pytest"
+        }
+      },
+      {
+        "canonical": "api design",
+        "soft": false,
+        "count": 1,
+        "terms": [
+          "api design"
+        ],
+        "weight": 3,
+        "required": true,
+        "bucket": "required",
+        "display": {
+          "api design": "API design"
+        }
+      },
+      {
+        "canonical": "django",
+        "soft": false,
+        "count": 1,
+        "terms": [
+          "django"
+        ],
+        "weight": 2,
+        "required": true,
+        "bucket": "resp",
+        "display": {
+          "django": "Django"
+        }
+      },
+      {
+        "canonical": "fastapi",
+        "soft": false,
+        "count": 1,
+        "terms": [
+          "fastapi"
+        ],
+        "weight": 2,
+        "required": true,
+        "bucket": "resp",
+        "display": {
+          "fastapi": "FastAPI"
+        }
+      },
+      {
+        "canonical": "microservices",
+        "soft": false,
+        "count": 1,
+        "terms": [
+          "microservices"
+        ],
+        "weight": 2,
+        "required": true,
+        "bucket": "resp",
+        "display": {
+          "microservices": "microservices"
+        }
+      },
+      {
+        "canonical": "aws",
+        "soft": false,
+        "count": 1,
+        "terms": [
+          "aws"
+        ],
+        "weight": 2,
+        "required": true,
+        "bucket": "resp",
+        "display": {
+          "aws": "AWS"
+        }
+      },
+      {
+        "canonical": "ci/cd",
+        "soft": false,
+        "count": 1,
+        "terms": [
+          "ci/cd"
+        ],
+        "weight": 2,
+        "required": true,
+        "bucket": "resp",
+        "display": {
+          "ci/cd": "CI/CD"
+        }
+      },
+      {
+        "canonical": "kafka",
+        "soft": false,
+        "count": 1,
+        "terms": [
+          "kafka"
+        ],
+        "weight": 2,
+        "required": true,
+        "bucket": "resp",
+        "display": {
+          "kafka": "Kafka"
+        }
+      },
+      {
+        "canonical": "redis",
+        "soft": false,
+        "count": 1,
+        "terms": [
+          "redis"
+        ],
+        "weight": 2,
+        "required": true,
+        "bucket": "resp",
+        "display": {
+          "redis": "Redis"
+        }
+      },
+      {
+        "canonical": "graphql",
+        "soft": false,
+        "count": 1,
+        "terms": [
+          "graphql"
+        ],
+        "weight": 1,
+        "required": false,
+        "bucket": "preferred",
+        "display": {
+          "graphql": "GraphQL"
+        }
+      },
+      {
+        "canonical": "terraform",
+        "soft": false,
+        "count": 1,
+        "terms": [
+          "terraform"
+        ],
+        "weight": 1,
+        "required": false,
+        "bucket": "preferred",
+        "display": {
+          "terraform": "Terraform"
+        }
+      }
+    ],
+    "phrases": [],
+    "knockouts": [
+      "Minimum 4+ years experience"
+    ],
+    "length": 360
+  },
+  "candidate": {
+    "name": null,
+    "email": "Shashankbs_@outlook.com",
+    "years": 4.3,
+    "titles": [
+      "Quality Control Analyst / Data Analyst",
+      "Associate Software Engineer",
+      "Team Leader"
+    ]
+  },
+  "metricQuestions": [
+    {
+      "where": "role 1 (Quality Control Analyst / Data Analyst) bullet 2",
+      "bullet": "Kept QC teams supplied with the reports they depended on by running day-to-day MODA QC-microbiology data, covering sample scheduling, paperless capture and trending.",
+      "question": "Roughly how many QC users or reports did you support in MODA each week or month?"
+    },
+    {
+      "where": "role 1 (Quality Control Analyst / Data Analyst) bullet 3",
+      "bullet": "Protected audit trails, e-signatures and sample traceability through each release by keeping every change within 21 CFR Part 11 and ALCOA+ rules.",
+      "question": "How many releases or audits did this cover, and did they pass without findings?"
+    },
+    {
+      "where": "role 1 (Quality Control Analyst / Data Analyst) bullet 5",
+      "bullet": "Kept production data pipelines and their servers running by building and maintaining them, including CyberArk accessor changes and SAP file administration.",
+      "question": "How many pipelines or servers did you maintain, or what data volume or uptime did they hit?"
+    },
+    {
+      "where": "role 1 (Quality Control Analyst / Data Analyst) bullet 6",
+      "bullet": "Kept the systems stable by working with QC, microbiology and IT to clear recurring issues and writing the technical notes and performance checks.",
+      "question": "How many recurring issues did you clear, or by how much did incidents drop?"
+    },
+    {
+      "where": "role 2 (Associate Software Engineer) bullet 1",
+      "bullet": "Delivered service-enhancement and data-migration projects for enterprise clients, confirming data arrived correctly by moving it between systems and checking it.",
+      "question": "How many migrations or how much data did you move and verify?"
+    },
+    {
+      "where": "role 2 (Associate Software Engineer) bullet 2",
+      "bullet": "Helped slow processes hold up under heavier load by handling application support and troubleshooting and tuning those processes.",
+      "question": "By how much did run time or load capacity improve after your tuning?"
+    },
+    {
+      "where": "role 2 (Associate Software Engineer) bullet 3",
+      "bullet": "Turned tickets around under tight deadlines, earning recognition from clients and managers, by delivering through Agile sprints.",
+      "question": "How many tickets or sprints did you deliver, or what was your typical turnaround time?"
+    },
+    {
+      "where": "role 3 (Team Leader) bullet 1",
+      "bullet": "Lead a front-line team and own the numbers the venue is measured on by planning each shift.",
+      "question": "How many people do you lead, and which venue figure do you own?"
+    },
+    {
+      "where": "role 3 (Team Leader) bullet 2",
+      "bullet": "Cut the time new starters take to get up to speed by training them.",
+      "question": "How much faster do new starters get up to speed, and how many have you trained?"
+    },
+    {
+      "where": "role 3 (Team Leader) bullet 3",
+      "bullet": "Kept the team pulling together through busy events by settling the day's problems on the floor.",
+      "question": "How big are the busy events, in guests or staff on shift?"
+    },
+    {
+      "where": "project 1 (Novrant AI · Founder novrantai.com) bullet 2",
+      "bullet": "Built the full stack solo, using FastAPI, Jinja2 and HTMX, SQLite, Playwright browser automation and Claude for scoring and copy.",
+      "question": "How many users or applications has the platform handled so far?"
+    },
+    {
+      "where": "project 2 (Hospital Management System client project) bullet 1",
+      "bullet": "Set out to replace the manual front desk of a paper-based multispecialty hospital by building an all-in-one app and website.",
+      "question": "How many daily appointments or front-desk hours is this meant to replace?"
+    },
+    {
+      "where": "project 2 (Hospital Management System client project) bullet 2",
+      "bullet": "Digitised appointments, rota, bed allocation, payments and insurance claims by building voice-based booking, a doctors' rota and acuity-based bed allocation.",
+      "question": "How many specialties, doctors or beds does the system cover?"
+    },
+    {
+      "where": "project 2 (Hospital Management System client project) bullet 3",
+      "bullet": "Let the hospital try the system before committing to a rollout by shipping a live, callable demo.",
+      "question": "How many hospital staff have tried the demo so far?"
+    },
+    {
+      "where": "project 3 (Gym Management System client project) bullet 1",
+      "bullet": "Delivered a complete gym system covering a marketing site, backend API, member app and staff app by building QR entry, workouts, cafeteria and membership activation.",
+      "question": "How many members or staff use the system?"
+    },
+    {
+      "where": "project 4 (Gram & Graft · Founder gramandgraft.com) bullet 1",
+      "bullet": "Positioned a direct-to-consumer protein brand on honest labelling by building it around a clean ingredient list.",
+      "question": "How many customers, orders or units has the brand sold?"
+    },
+    {
+      "where": "project 4 (Gram & Graft · Founder gramandgraft.com) bullet 2",
+      "bullet": "Took the brand site live end to end by designing and shipping the React site, setting up both domains through GoDaddy DNS and handling SEO and search indexing.",
+      "question": "How many pages are indexed, or how many monthly visitors does the site get?"
+    },
+    {
+      "where": "project 5 (FairSell Google Cloud AI Builder Cup 2026) bullet 1",
+      "bullet": "Built an AI agent that flags mis-selling against the RBI's 2026 sales-practice rules as a finance-track Cup entry, working with a partner.",
+      "question": "How did the entry place, or what detection accuracy did the agent reach?"
+    }
+  ],
+  "rebuild": {
+    "changes": [
+      "Reordered \"Languages\" to lead with Python, SQL, Java",
+      "Reordered \"Web & API\" to lead with REST, FastAPI, React",
+      "Reordered \"Data\" to lead with PostgreSQL, Pandas, SQLite",
+      "Added the JD's wording \"REST API\" beside your existing \"REST\"",
+      "Rewrote summary toward the role (truth-checked)",
+      "XYZ rewrite: role 1, bullet 1",
+      "XYZ rewrite: role 1, bullet 2",
+      "XYZ rewrite: role 1, bullet 3",
+      "XYZ rewrite: role 1, bullet 4",
+      "XYZ rewrite: role 1, bullet 5",
+      "XYZ rewrite: role 1, bullet 6",
+      "XYZ rewrite: role 2, bullet 1",
+      "XYZ rewrite: role 2, bullet 2",
+      "XYZ rewrite: role 2, bullet 3",
+      "XYZ rewrite: role 3, bullet 1",
+      "XYZ rewrite: role 3, bullet 2",
+      "XYZ rewrite: role 3, bullet 3",
+      "XYZ rewrite: project 1, bullet 1",
+      "XYZ rewrite: project 1, bullet 2",
+      "XYZ rewrite: project 1, bullet 3",
+      "XYZ rewrite: project 2, bullet 1",
+      "XYZ rewrite: project 2, bullet 2",
+      "XYZ rewrite: project 2, bullet 3",
+      "XYZ rewrite: project 3, bullet 1",
+      "XYZ rewrite: project 3, bullet 2",
+      "XYZ rewrite: project 3, bullet 3",
+      "XYZ rewrite: project 4, bullet 1",
+      "XYZ rewrite: project 4, bullet 2",
+      "XYZ rewrite: project 5, bullet 1",
+      "Moved \"Novrant AI\" from Projects to Experience as Founder",
+      "Kept 2 most role-relevant projects in detail; compressed 2 others into one line",
+      "Headline now states ONE target role plus skills you can evidence (edit if it overstates your current title)"
+    ],
+    "rejectedByIntegrity": []
+  },
+  "files": {
+    "docx": "/home/claude/novrant-hr/reports/live/B-greenhouse-anthropic/resume_Anthropic.docx",
+    "pdf": "/home/claude/novrant-hr/reports/live/B-greenhouse-anthropic/resume_Anthropic.pdf",
+    "txt": "/home/claude/novrant-hr/reports/live/B-greenhouse-anthropic/resume_Anthropic.txt"
+  },
+  "after": {
+    "fidelityDocx": 99.6,
+    "fidelityPdf": 99.6,
+    "fidelity": 99.6,
+    "issues": [],
+    "allAts": [
+      {
+        "id": "workday",
+        "name": "Workday Recruiting",
+        "docx": 100,
+        "pdf": 98.5
+      },
+      {
+        "id": "taleo",
+        "name": "Oracle Taleo",
+        "docx": 99.3,
+        "pdf": 96.2
+      },
+      {
+        "id": "successfactors",
+        "name": "SAP SuccessFactors Recruiting",
+        "docx": 99.7,
+        "pdf": 97.8
+      },
+      {
+        "id": "icims",
+        "name": "iCIMS Talent Cloud",
+        "docx": 99.7,
+        "pdf": 98.8
+      },
+      {
+        "id": "greenhouse",
+        "name": "Greenhouse",
+        "docx": 99.6,
+        "pdf": 99.6
+      },
+      {
+        "id": "lever",
+        "name": "Lever",
+        "docx": 99.6,
+        "pdf": 99.6
+      },
+      {
+        "id": "smartrecruiters",
+        "name": "SmartRecruiters",
+        "docx": 99.6,
+        "pdf": 99.3
+      },
+      {
+        "id": "ashby",
+        "name": "Ashby",
+        "docx": 99.6,
+        "pdf": 99.7
+      },
+      {
+        "id": "oraclecloud",
+        "name": "Oracle Recruiting Cloud",
+        "docx": 99.7,
+        "pdf": 97.8
+      },
+      {
+        "id": "brassring",
+        "name": "IBM Kenexa BrassRing",
+        "docx": 99.3,
+        "pdf": 97
+      },
+      {
+        "id": "jobvite",
+        "name": "Jobvite",
+        "docx": 99.6,
+        "pdf": 98.5
+      },
+      {
+        "id": "workable",
+        "name": "Workable",
+        "docx": 99.6,
+        "pdf": 99.3
+      },
+      {
+        "id": "phenom",
+        "name": "Phenom",
+        "docx": 99.6,
+        "pdf": 99.3
+      },
+      {
+        "id": "eightfold",
+        "name": "Eightfold AI",
+        "docx": 99.6,
+        "pdf": 99.6
+      },
+      {
+        "id": "inhouse",
+        "name": "In-house / Custom portal",
+        "docx": 99.3,
+        "pdf": 97.8
+      }
+    ],
+    "minDocx": 99.3,
+    "minPdf": 96.2,
+    "match": {
+      "score": 45.1,
+      "components": {
+        "required": 0.39875,
+        "preferred": 0.175,
+        "title": 0.32000000000000006,
+        "years": 1,
+        "education": 1,
+        "context": 0.4
+      },
+      "yearsFound": 4.8,
+      "items": [
+        {
+          "canonical": "python",
+          "soft": false,
+          "count": 2,
+          "terms": [
+            "python"
+          ],
+          "weight": 3.5,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "python": "Python"
+          },
+          "ev": {
+            "status": "listed",
+            "credit": 0.8,
+            "where": "skills"
+          },
+          "indexed": true
+        },
+        {
+          "canonical": "rest api",
+          "soft": false,
+          "count": 2,
+          "terms": [
+            "rest api",
+            "rest"
+          ],
+          "weight": 3.5,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "rest api": "REST API",
+            "rest": "REST"
+          },
+          "ev": {
+            "status": "listed",
+            "credit": 0.8,
+            "where": "skills"
+          },
+          "indexed": true
+        },
+        {
+          "canonical": "kubernetes",
+          "soft": false,
+          "count": 2,
+          "terms": [
+            "kubernetes"
+          ],
+          "weight": 3.5,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "kubernetes": "Kubernetes"
+          },
+          "ev": {
+            "status": "missing",
+            "credit": 0,
+            "where": null
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "postgresql",
+          "soft": false,
+          "count": 2,
+          "terms": [
+            "postgresql"
+          ],
+          "weight": 3.5,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "postgresql": "PostgreSQL"
+          },
+          "ev": {
+            "status": "proven",
+            "credit": 1,
+            "where": "experience"
+          },
+          "indexed": true
+        },
+        {
+          "canonical": "sql",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "sql"
+          ],
+          "weight": 3,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "sql": "SQL"
+          },
+          "ev": {
+            "status": "listed",
+            "credit": 0.8,
+            "where": "skills"
+          },
+          "indexed": true
+        },
+        {
+          "canonical": "docker",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "docker"
+          ],
+          "weight": 3,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "docker": "Docker"
+          },
+          "ev": {
+            "status": "missing",
+            "credit": 0,
+            "where": null
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "pytest",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "pytest"
+          ],
+          "weight": 3,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "pytest": "pytest"
+          },
+          "ev": {
+            "status": "missing",
+            "credit": 0,
+            "where": null
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "api design",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "api design"
+          ],
+          "weight": 3,
+          "required": true,
+          "bucket": "required",
+          "display": {
+            "api design": "API design"
+          },
+          "ev": {
+            "status": "adjacent",
+            "credit": 0.35,
+            "where": "rest api"
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "django",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "django"
+          ],
+          "weight": 2,
+          "required": true,
+          "bucket": "resp",
+          "display": {
+            "django": "Django"
+          },
+          "ev": {
+            "status": "adjacent",
+            "credit": 0.35,
+            "where": "fastapi"
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "fastapi",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "fastapi"
+          ],
+          "weight": 2,
+          "required": true,
+          "bucket": "resp",
+          "display": {
+            "fastapi": "FastAPI"
+          },
+          "ev": {
+            "status": "proven",
+            "credit": 1,
+            "where": "experience"
+          },
+          "indexed": true
+        },
+        {
+          "canonical": "microservices",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "microservices"
+          ],
+          "weight": 2,
+          "required": true,
+          "bucket": "resp",
+          "display": {
+            "microservices": "microservices"
+          },
+          "ev": {
+            "status": "missing",
+            "credit": 0,
+            "where": null
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "aws",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "aws"
+          ],
+          "weight": 2,
+          "required": true,
+          "bucket": "resp",
+          "display": {
+            "aws": "AWS"
+          },
+          "ev": {
+            "status": "adjacent",
+            "credit": 0.35,
+            "where": "gcp"
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "ci/cd",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "ci/cd"
+          ],
+          "weight": 2,
+          "required": true,
+          "bucket": "resp",
+          "display": {
+            "ci/cd": "CI/CD"
+          },
+          "ev": {
+            "status": "missing",
+            "credit": 0,
+            "where": null
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "kafka",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "kafka"
+          ],
+          "weight": 2,
+          "required": true,
+          "bucket": "resp",
+          "display": {
+            "kafka": "Kafka"
+          },
+          "ev": {
+            "status": "missing",
+            "credit": 0,
+            "where": null
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "redis",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "redis"
+          ],
+          "weight": 2,
+          "required": true,
+          "bucket": "resp",
+          "display": {
+            "redis": "Redis"
+          },
+          "ev": {
+            "status": "missing",
+            "credit": 0,
+            "where": null
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "graphql",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "graphql"
+          ],
+          "weight": 1,
+          "required": false,
+          "bucket": "preferred",
+          "display": {
+            "graphql": "GraphQL"
+          },
+          "ev": {
+            "status": "adjacent",
+            "credit": 0.35,
+            "where": "rest api"
+          },
+          "indexed": false
+        },
+        {
+          "canonical": "terraform",
+          "soft": false,
+          "count": 1,
+          "terms": [
+            "terraform"
+          ],
+          "weight": 1,
+          "required": false,
+          "bucket": "preferred",
+          "display": {
+            "terraform": "Terraform"
+          },
+          "ev": {
+            "status": "missing",
+            "credit": 0,
+            "where": null
+          },
+          "indexed": false
+        }
+      ],
+      "gaps": [
+        {
+          "skill": "kubernetes",
+          "status": "missing",
+          "near": null,
+          "weight": 3.5
+        },
+        {
+          "skill": "docker",
+          "status": "missing",
+          "near": null,
+          "weight": 3
+        },
+        {
+          "skill": "pytest",
+          "status": "missing",
+          "near": null,
+          "weight": 3
+        },
+        {
+          "skill": "api design",
+          "status": "adjacent",
+          "near": "rest api",
+          "weight": 3
+        },
+        {
+          "skill": "django",
+          "status": "adjacent",
+          "near": "fastapi",
+          "weight": 2
+        },
+        {
+          "skill": "microservices",
+          "status": "missing",
+          "near": null,
+          "weight": 2
+        },
+        {
+          "skill": "aws",
+          "status": "adjacent",
+          "near": "gcp",
+          "weight": 2
+        },
+        {
+          "skill": "ci/cd",
+          "status": "missing",
+          "near": null,
+          "weight": 2
+        },
+        {
+          "skill": "kafka",
+          "status": "missing",
+          "near": null,
+          "weight": 2
+        },
+        {
+          "skill": "redis",
+          "status": "missing",
+          "near": null,
+          "weight": 2
+        }
+      ],
+      "listedOnly": [
+        "python",
+        "rest api",
+        "sql"
+      ],
+      "strengths": [
+        "postgresql",
+        "fastapi"
+      ]
+    },
+    "searches": {
+      "queries": [
+        {
+          "q": "python AND rest api",
+          "ok": true
+        },
+        {
+          "q": "python AND rest api AND kubernetes",
+          "ok": false
+        },
+        {
+          "q": "any 3 of (python, rest api, kubernetes, postgresql, sql)",
+          "ok": true
+        },
+        {
+          "q": "title ~ \"backend engineer\"",
+          "ok": true
+        },
+        {
+          "q": "python",
+          "ok": true
+        },
+        {
+          "q": "rest api",
+          "ok": true
+        },
+        {
+          "q": "kubernetes",
+          "ok": false
+        }
+      ],
+      "passed": 5,
+      "total": 7
+    },
+    "overall": 45,
+    "primaryFormat": "pdf"
+  },
+  "integrity": {
+    "document": {
+      "ok": true,
+      "violations": []
+    },
+    "stuffing": {
+      "ok": true,
+      "offenders": []
+    },
+    "factual": {
+      "ok": true,
+      "violations": []
+    }
+  },
+  "redFlags": [
+    {
+      "code": "OVERLAP",
+      "sev": "high",
+      "title": "Two roles overlap",
+      "evidence": "Associate Software Engineer @ Hexaware Technologies · Chennai, India and Quality Control Analyst / Data Analyst @ AstraZeneca · Chennai, India overlap for 25 months (Jul 2022 to Aug 2024).",
+      "why": "Reads like two full-time jobs at once; recruiters stop reading or assume an error.",
+      "fix": "If one employer was the client of the other, write one entry: \"Employer (client: Client)\". If the dates are wrong, correct them. Novrant will not merge roles for you: only you know which is true.",
+      "needsUser": true,
+      "question": "Was one of these a client placement of the other (e.g. consultancy -> client)?"
+    },
+    {
+      "code": "CURRENT_ROLE_OFFTOPIC",
+      "sev": "high",
+      "title": "Most recent role shows no target-role skills",
+      "evidence": "Team Leader @ The Jockey Club · Liverpool, United Kingdom: 0 of the JD's technical skills appear in it.",
+      "why": "Recruiters weigh recent experience most; a sponsor/recruiter sees no engineering work lately.",
+      "fix": "Put current engineering evidence (founder/engineer work, open projects) in Experience, dated to the present, ahead of or beside the non-technical job.",
+      "needsUser": false
+    },
+    {
+      "code": "NO_METRICS",
+      "sev": "high",
+      "title": "Bullets describe duties, not impact",
+      "evidence": "3 of 12 experience bullets contain a number; 6 start with weak verbs (supported / worked on / handled / ran / took).",
+      "why": "Hiring managers look for outcomes: how big, how fast, how many.",
+      "fix": "Rewrite each bullet as Accomplished [X] as measured by [Y] by doing [Z]. Novrant will only use numbers that already exist in your resume and will ask you for the rest.",
+      "needsUser": true,
+      "question": "For each flagged bullet, what is the real size/speed/volume/users figure?"
+    },
+    {
+      "code": "WORK_RIGHTS_UNCLEAR",
+      "sev": "high",
+      "title": "Location and work rights unclear",
+      "evidence": "Phone numbers with 2 country codes and no work-authorisation line.",
+      "why": "Recruiters filter on location and right-to-work first; ambiguity is an easy reject.",
+      "fix": "Add one line under contact, e.g. \"Based in X | Right to work in Y | Open to relocation to Z\". Only state what is true.",
+      "needsUser": true,
+      "question": "Where are you based now, what work rights do you hold, and where will you relocate?"
+    },
+    {
+      "code": "EDU_PRESENT",
+      "sev": "medium",
+      "title": "Degree shown as \"Present\" for a long time",
+      "evidence": "MSc: 2.8 years since start, still \"Present\".",
+      "why": "A master's is usually 1 to 2 years; an open end date looks unfinished or hides status.",
+      "fix": "State the real status: expected completion date, classification/grade (if known) and dissertation topic. Part-time/distance study should say so.",
+      "needsUser": true,
+      "question": "Is this degree complete, part-time, or ongoing? Expected end date? Dissertation topic?"
+    },
+    {
+      "code": "HEADLINE_MULTI",
+      "sev": "medium",
+      "title": "Headline carries 3 identities",
+      "evidence": "Bengaluru, India  +91 99000 99767 · +44 7823 706272  Shashankbs_@outlook.com  github.com/ShashankG-G",
+      "why": "Recruiters scan the headline in two seconds; three identities reads as \"none of them\".",
+      "fix": "Use one target title that matches the job (e.g. \"Data / AI Engineer (Python)\"), then 3 proof keywords.",
+      "needsUser": false
+    },
+    {
+      "code": "PROJECT_DILUTION",
+      "sev": "medium",
+      "title": "5 unrelated projects/ventures",
+      "evidence": "Novrant AI · Founder novrantai.com / Hospital Management System client project / Gym Management System client project / Gram & Graft · Founder gramandgraft.com / FairSell Google Cloud AI Builder Cup 2026",
+      "why": "Many unrelated ventures read as a generalist freelancer and raise retention doubts for some employers.",
+      "fix": "Keep 2 projects that match the target role in detail; compress the rest into one \"Other client work\" line.",
+      "needsUser": false
+    },
+    {
+      "code": "NO_LINKEDIN",
+      "sev": "medium",
+      "title": "No LinkedIn URL",
+      "evidence": "No linkedin.com/in/ link found.",
+      "why": "Most recruiters cross-check LinkedIn before calling.",
+      "fix": "Add your LinkedIn URL in the contact line.",
+      "needsUser": true,
+      "question": "What is your LinkedIn URL?"
+    },
+    {
+      "code": "GAP",
+      "sev": "low",
+      "title": "7-month gap",
+      "evidence": "Aug 2024 to Mar 2025 has no role listed. Your MSc covers part of it.",
+      "why": "Unexplained gaps trigger questions in screens.",
+      "fix": "Add one line making the study period explicit (it is already on the resume, but dates must visibly cover the gap).",
+      "needsUser": false
+    }
+  ],
+  "atsBot": {
+    "checklist": {
+      "items": [
+        {
+          "id": "text-layer",
+          "label": "Real text layer (not an image)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "single-column",
+          "label": "Single column reading order",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-tables",
+          "label": "No layout tables",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-textboxes",
+          "label": "No text boxes",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-header-footer",
+          "label": "Nothing important in header/footer",
+          "pass": true,
+          "detail": "header/footer should be empty"
+        },
+        {
+          "id": "no-images",
+          "label": "No images or graphics",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-icons",
+          "label": "No icon glyphs / symbols",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-hidden",
+          "label": "No hidden/white/tiny text",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "contact-body",
+          "label": "Name, email, phone in body",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "std-headings",
+          "label": "Only standard section headings",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "dates",
+          "label": "Every role has parseable dates",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "exp-titles",
+          "label": "Every role has title and company",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "length",
+          "label": "1 to 2 pages",
+          "pass": true,
+          "detail": "pages=?"
+        },
+        {
+          "id": "skills-section",
+          "label": "Dedicated Skills section",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "passed": 14,
+      "total": 14,
+      "percent": 100
+    },
+    "checklistPdf": {
+      "items": [
+        {
+          "id": "text-layer",
+          "label": "Real text layer (not an image)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "single-column",
+          "label": "Single column reading order",
+          "pass": true,
+          "detail": "column-lines=0"
+        },
+        {
+          "id": "no-tables",
+          "label": "No layout tables",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-textboxes",
+          "label": "No text boxes",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-header-footer",
+          "label": "Nothing important in header/footer",
+          "pass": true,
+          "detail": "header/footer should be empty"
+        },
+        {
+          "id": "no-images",
+          "label": "No images or graphics",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-icons",
+          "label": "No icon glyphs / symbols",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-hidden",
+          "label": "No hidden/white/tiny text",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "contact-body",
+          "label": "Name, email, phone in body",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "std-headings",
+          "label": "Only standard section headings",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "dates",
+          "label": "Every role has parseable dates",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "exp-titles",
+          "label": "Every role has title and company",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "length",
+          "label": "1 to 2 pages",
+          "pass": true,
+          "detail": "pages=2"
+        },
+        {
+          "id": "skills-section",
+          "label": "Dedicated Skills section",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "passed": 14,
+      "total": 14,
+      "percent": 100
+    },
+    "sections": [
+      {
+        "ats": "Workday Recruiting",
+        "id": "workday",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Oracle Taleo",
+        "id": "taleo",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "SAP SuccessFactors Recruiting",
+        "id": "successfactors",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "iCIMS Talent Cloud",
+        "id": "icims",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Greenhouse",
+        "id": "greenhouse",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Lever",
+        "id": "lever",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "SmartRecruiters",
+        "id": "smartrecruiters",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Ashby",
+        "id": "ashby",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Oracle Recruiting Cloud",
+        "id": "oraclecloud",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "IBM Kenexa BrassRing",
+        "id": "brassring",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Jobvite",
+        "id": "jobvite",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Workable",
+        "id": "workable",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Phenom",
+        "id": "phenom",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Eightfold AI",
+        "id": "eightfold",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "In-house / Custom portal",
+        "id": "inhouse",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      }
+    ],
+    "sectionsPdf": [
+      {
+        "ats": "Workday Recruiting",
+        "id": "workday",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Oracle Taleo",
+        "id": "taleo",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "SAP SuccessFactors Recruiting",
+        "id": "successfactors",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "iCIMS Talent Cloud",
+        "id": "icims",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Greenhouse",
+        "id": "greenhouse",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Lever",
+        "id": "lever",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "SmartRecruiters",
+        "id": "smartrecruiters",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Ashby",
+        "id": "ashby",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Oracle Recruiting Cloud",
+        "id": "oraclecloud",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "IBM Kenexa BrassRing",
+        "id": "brassring",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Jobvite",
+        "id": "jobvite",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Workable",
+        "id": "workable",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Phenom",
+        "id": "phenom",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "Eightfold AI",
+        "id": "eightfold",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      },
+      {
+        "ats": "In-house / Custom portal",
+        "id": "inhouse",
+        "contact": 1,
+        "summary": 1,
+        "skills": 1,
+        "experience": 1,
+        "projects": 1,
+        "education": 1
+      }
+    ],
+    "originalChecklist": {
+      "items": [
+        {
+          "id": "text-layer",
+          "label": "Real text layer (not an image)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "single-column",
+          "label": "Single column reading order",
+          "pass": true,
+          "detail": "column-lines=5"
+        },
+        {
+          "id": "no-tables",
+          "label": "No layout tables",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-textboxes",
+          "label": "No text boxes",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-header-footer",
+          "label": "Nothing important in header/footer",
+          "pass": true,
+          "detail": "header/footer should be empty"
+        },
+        {
+          "id": "no-images",
+          "label": "No images or graphics",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-icons",
+          "label": "No icon glyphs / symbols",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "no-hidden",
+          "label": "No hidden/white/tiny text",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "contact-body",
+          "label": "Name, email, phone in body",
+          "pass": false,
+          "detail": ""
+        },
+        {
+          "id": "std-headings",
+          "label": "Only standard section headings",
+          "pass": false,
+          "detail": "SELECTED PROJECTS & VENTURES, CERTIFICATIONS  LANGUAGE SKILLS"
+        },
+        {
+          "id": "dates",
+          "label": "Every role has parseable dates",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "exp-titles",
+          "label": "Every role has title and company",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "id": "length",
+          "label": "1 to 2 pages",
+          "pass": true,
+          "detail": "pages=2"
+        },
+        {
+          "id": "skills-section",
+          "label": "Dedicated Skills section",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "passed": 12,
+      "total": 14,
+      "percent": 85.7
+    }
+  },
+  "verdict": {
+    "before": "Weak",
+    "after": "Weak"
+  },
+  "gaps": [
+    {
+      "skill": "kubernetes",
+      "status": "missing",
+      "near": null,
+      "weight": 3.5
+    },
+    {
+      "skill": "docker",
+      "status": "missing",
+      "near": null,
+      "weight": 3
+    },
+    {
+      "skill": "pytest",
+      "status": "missing",
+      "near": null,
+      "weight": 3
+    },
+    {
+      "skill": "api design",
+      "status": "adjacent",
+      "near": "rest api",
+      "weight": 3
+    },
+    {
+      "skill": "django",
+      "status": "adjacent",
+      "near": "fastapi",
+      "weight": 2
+    },
+    {
+      "skill": "microservices",
+      "status": "missing",
+      "near": null,
+      "weight": 2
+    },
+    {
+      "skill": "aws",
+      "status": "adjacent",
+      "near": "gcp",
+      "weight": 2
+    },
+    {
+      "skill": "ci/cd",
+      "status": "missing",
+      "near": null,
+      "weight": 2
+    },
+    {
+      "skill": "kafka",
+      "status": "missing",
+      "near": null,
+      "weight": 2
+    },
+    {
+      "skill": "redis",
+      "status": "missing",
+      "near": null,
+      "weight": 2
+    }
+  ],
+  "playbook": {
+    "knockoutsFromJD": [
+      "Minimum 4+ years experience"
+    ],
+    "knockoutsFromATS": [
+      "custom application questions"
+    ],
+    "prefill": {
+      "yearsExperience": 4.8,
+      "highestDegree": "MSc, Big Data and High-Performance Computing | University of Liverpool, United Kingdom"
+    },
+    "positioning": "You are a Python and PostgreSQL engineer who has built and shipped real products end to end as a founder and on client projects (Gym and Hospital Management systems), with a data and quality background from AstraZeneca that suggests rigor around correctness. Lead with that ownership and data discipline, and be upfront that production infrastructure (containers, CI, cloud, messaging) is where you are actively building proof, with links.",
+    "gap_plan": [
+      {
+        "skill": "docker and ci/cd",
+        "honest_move": "In 1 week, containerize one real project (Novrant or the Hospital Management System if it is Python) with a Dockerfile and docker-compose including Postgres. Add a GitHub Actions workflow that runs lint and tests on every push. Put the repo link under Projects and list 'Docker, GitHub Actions' only once the workflow is green and public."
+      },
+      {
+        "skill": "pytest",
+        "honest_move": "Over 1 week, write a pytest suite for one existing project covering API endpoints, database fixtures and edge cases, and publish the coverage report in the README. Show it on the resume as a bullet such as 'Added pytest suite (X tests, Y% coverage)' using your real numbers."
+      },
+      {
+        "skill": "api design",
+        "honest_move": "In 1 to 2 weeks, redesign one API in your project with consistent resource naming, pagination, error formats, idempotency on writes and versioning. Include an OpenAPI spec and a short design-decisions doc in the repo. Link it from the Projects section and prepare to discuss the tradeoffs in interviews."
+      },
+      {
+        "skill": "aws",
+        "honest_move": "Over 1 to 2 weeks, deploy the containerized project to AWS (for example ECS or App Runner with RDS Postgres, or EC2 if simpler) and document the setup and cost. Optionally study for AWS Cloud Practitioner or Developer Associate, but list only what you pass. Add the live or architecture link to the project entry."
+      },
+      {
+        "skill": "redis",
+        "honest_move": "In 1 week, add Redis caching or rate limiting to your API, and measure latency before and after with a simple benchmark. Write the numbers in the README and use them as a resume bullet only if the measurements are yours."
+      },
+      {
+        "skill": "django",
+        "honest_move": "If your current framework is not Django, spend 1 to 2 weeks building a small Django REST Framework service with auth, migrations and tests, or port one module of an existing project. List Django only if you can discuss ORM, migrations and middleware without notes. Otherwise stress your strength in Python and Postgres fundamentals."
+      },
+      {
+        "skill": "kubernetes",
+        "honest_move": "In 1 to 2 weeks, run your containerized app on a local cluster (kind or minikube) with a Deployment, Service, ConfigMap and health probes. Commit the manifests to the repo. Describe it on the resume as 'local Kubernetes deployment', not production experience."
+      },
+      {
+        "skill": "kafka and microservices",
+        "honest_move": "In 2 weeks, build a small demo with two Python services that communicate through Kafka (a producer and a consumer with retry and idempotent handling), run via docker-compose. Put it in a public repo with an architecture diagram. Present it as a learning project and be ready to explain what you would change in production."
+      }
+    ],
+    "knockout_prep": [
+      {
+        "question": "Minimum 4+ years experience",
+        "how_to_answer_honestly": "Add up your dates. If the question means total professional experience, your 4.8 years across Hexaware, AstraZeneca, The Jockey Club and Novrant supports a Yes. If it specifically asks for years in software or backend engineering, count only the roles and project work that were really engineering, and answer Yes only if that total reaches 4. If it falls short, answer exactly what is true and use the optional text field or your recruiter note to explain your combined engineering, data and founder experience."
+      },
+      {
+        "question": "Years of experience with Python or backend development (if asked separately)",
+        "how_to_answer_honestly": "Enter the number of years you actually wrote Python or backend code professionally, including client and founder work, with dates you can defend in an interview. Do not count time spent in non-technical roles such as team leadership. Be ready to name specific systems you built and what you owned."
+      }
+    ],
+    "recruiter_note": "Hi [Name], I'm applying for the Backend Engineer, Python role. I have about 4.8 years across software engineering, data work and founding Novrant AI, with strong Python and PostgreSQL. I'm adding public proof for Docker, pytest and CI: [repo link]. Could you tell me if my background fits what the team needs? Happy to share details.",
+    "referral_ask": "Hi [Name], I'm applying for the Backend Engineer, Python role. I build Python/PostgreSQL products at Novrant AI and have a repo showing tests, Docker and CI: [link]. Would you be open to referring me or sharing advice?"
+  },
+  "recruiter": {
+    "score": 36,
+    "verdict": "Not competitive for this Anthropic backend role today: roughly 2.5 years of real engineering, a non-engineering current job, and most of the infrastructure stack missing. It is a credible junior-to-mid Python/FastAPI profile if the CV is fixed.",
+    "how_a_recruiter_reads_you": "I see a Python/FastAPI builder with real solo shipping (Novrant AI, a PostgreSQL-backed gym backend) and regulated-systems discipline. But the one engineering-titled role is Hexaware, the AstraZeneca role reads as QC/application support rather than backend engineering, and the current job is a hospitality team leader. Two full-time roles overlap for 2.5 years, there is a 7-month gap, and five projects of uneven quality dilute the signal. Against a 4-year bar, with no Docker, tests, CI/CD or cloud on the page, this goes to the 'maybe later' pile.",
+    "top5_missing_keywords": [
+      {
+        "keyword": "api design",
+        "why_it_matters": "This is the core of the job. You already have the evidence (FastAPI backends for Novrant and the gym system, the rotating 30-second QR token design, REST), but the CV never frames it as design: no versioning, auth, error handling, schema or idempotency decisions are mentioned.",
+        "honest_status": "have_evidence_add_it"
+      },
+      {
+        "keyword": "pytest",
+        "why_it_matters": "A backend CV with no testing signal is a red flag, and the JD lists it explicitly. You can only add it if you actually wrote automated tests for Novrant or the gym backend. If you did, say what you covered. If not, add a real test suite to one repo before applying.",
+        "honest_status": "real_gap_build_it"
+      },
+      {
+        "keyword": "docker",
+        "why_it_matters": "Docker is table stakes for a Python backend role and is a prerequisite for Kubernetes. Your deployments (Render, Railway, Vercel) don't prove it. If any of your services run from a Dockerfile, list it. Otherwise containerise Novrant and show it in the repo.",
+        "honest_status": "real_gap_build_it"
+      },
+      {
+        "keyword": "ci/cd",
+        "why_it_matters": "Reviewers want evidence you ship safely. You have git-driven deploys (GitHub Pages, Render) and a weekly release cadence, which is honest adjacent evidence. Describe it accurately, e.g. 'auto-deploy from GitHub on merge'. Only write 'GitHub Actions' if you actually use it. Your change control and validation work at AstraZeneca also supports a release-discipline story.",
+        "honest_status": "adjacent_reframe"
+      },
+      {
+        "keyword": "aws",
+        "why_it_matters": "The JD expects production cloud experience (AWS, Kubernetes). You have none on the page; Render, Railway and a Google Cloud Cup entry don't substitute. Do not claim it. Deploy one service on AWS (e.g. ECS or EC2 with RDS) and then add it. Kubernetes, Kafka and Redis are also real gaps, and you should not list them without hands-on use.",
+        "honest_status": "real_gap_build_it"
+      }
+    ],
+    "biggest_risks": [
+      "Experience math: the 4-year requirement vs. about 2.5 years of real engineering. The summary says 'three years' and the dates don't support even that if the overlap is collapsed.",
+      "Overlapping dates: AstraZeneca (Jul 2022 – Aug 2024) and Hexaware (Jan 2022 – Aug 2024) run concurrently with no explanation. If Hexaware employed you and AstraZeneca was the client, say so. A recruiter will otherwise assume padding or sloppiness.",
+      "The AstraZeneca title is 'Quality Control Analyst / Data Analyst' and the bullets are mostly platform support, validation and change control. There is little evidence of building backend services, writing code or designing systems there.",
+      "The current role (Team Leader, The Jockey Club, Mar 2025 – present) is unrelated to engineering, and the Sep 2024 – Mar 2025 gap is unexplained. It looks like you left tech.",
+      "No metrics anywhere: no users, request volume, latency, uptime, revenue or pipeline sizes. 'Runs as a paid product' and '50+ AI agents' are claims without numbers. Novrant's stack (SQLite, Jinja2/HTMX) also reads as small scale, not distributed systems.",
+      "Missing most of the JD's infrastructure keywords (Docker, Kubernetes, AWS, CI/CD, Kafka, Redis, pytest, microservices). Matching to the JD is under 50% and an ATS filter may drop you before a human reads it.",
+      "Project dilution: Gram & Graft (a protein brand with GoDaddy DNS work) and the FairSell Cup entry have no backend value. Two projects dated 2026 with 'shipping' wording may look unfinished or speculative.",
+      "Work rights and location are unclear: Chennai history, Liverpool now, no stated visa or right-to-work status. For a role like this, that question decides whether you proceed.",
+      "The headline ('Software & Data Engineer · Application Support · AI Systems') is a three-way hedge. A hiring manager wants to see 'Backend Engineer (Python)'. There is also no LinkedIn link."
+    ],
+    "quick_wins": [
+      "Fix the dates and employer story. State plainly whether Hexaware was the employer and AstraZeneca the client engagement. If they truly overlapped, make that explicit. Correct the 'three years' claim to match.",
+      "Change the headline to 'Backend Engineer · Python, FastAPI, PostgreSQL'. Cut Application Support and AI Systems from it.",
+      "Move Novrant AI to the top as your lead engineering evidence. Add numbers you can verify: active users, paying customers, jobs processed per day, agents per run, uptime, cost per application. Remove any number you can't defend.",
+      "Cut Gram & Graft and FairSell, or collapse them into one line. Keep Novrant and the Gym Management backend and rewrite its bullets around API design, auth, the PostgreSQL schema and the QR-token security decision.",
+      "Add a short 'Backend engineering' bullet group using only true items: FastAPI REST design, PostgreSQL schemas, Playwright automation, LLM integration, Linux server administration, git-based deploys.",
+      "Rewrite the AstraZeneca bullets to emphasize the engineering: pipelines you built, data volumes, systems and data quality checks. Quantify the number of applications, users and releases.",
+      "Within two to three weeks, add pytest tests and a Dockerfile to Novrant, wire up GitHub Actions for test and deploy, and link the repo. After that, you can honestly add pytest, Docker and CI/CD.",
+      "Explain the Sep 2024 – Mar 2025 gap in one line (e.g. 'founded Novrant AI and freelance client builds'), and add your right-to-work status and a LinkedIn URL.",
+      "Be realistic with targeting: apply to mid-level Python/FastAPI roles at startups and scale-ups, and revisit Anthropic after 12–18 months of backend-titled work with Docker, tests and cloud on the CV."
+    ]
+  },
+  "interview": {
+    "questions": [
+      {
+        "question": "You run 50+ agents across 250+ job boards on FastAPI and SQLite, with Playwright doing the browser work and Claude doing the scoring. Walk me through what happens when 50 agents hit the system at once and one of them crashes halfway through an application. How do you guarantee you never apply twice or send duplicate outreach? Then tell me what you would change if this had to scale 10x on our stack, with Postgres, Redis and Kafka.",
+        "why_you_ask": "The JD wants Kafka, Redis, microservices and PostgreSQL. The resume shows a single-service app on SQLite. I want to see whether the candidate understands concurrency, idempotency and failure handling, or has only wired together a working product. This is also the best place to probe the depth of their strongest claim.",
+        "perfect_answer": "I'll separate what I built from what I'd change. Novrant is one FastAPI service with Jinja2 and HTMX, SQLite for storage, Playwright for the browser automation, and Claude for scoring and writing the outreach copy. The main safeguard in the design is the order of operations: an agent scores each role against the candidate's CV before it applies, and follow-up outreach only goes to contacts the agents have found. That gate cuts wasted and bad actions, but it is not a substitute for real idempotency.\n\nHonestly, SQLite is the weak point at higher concurrency. It allows one writer at a time, so many agents writing status concurrently need short transactions and retries on lock contention. The principle I'd apply for exactly-once behaviour is to record intent before acting. I'd write an application row keyed by (candidate, job) with a unique constraint and a state such as pending, submitted or confirmed. An agent claims the row atomically before opening the browser. If the agent crashes, the row is still pending, and a recovery pass can check the job board for evidence of a submission before retrying. That makes a crash recoverable instead of a duplicate. I'd apply the same unique-key approach to outreach, keyed by (candidate, contact, template).\n\nI haven't run Kafka or Redis in production, so I won't claim I have. At 10x on your stack, my first move would be Postgres, which brings real concurrent writers, row-level locking, and SELECT ... FOR UPDATE SKIP LOCKED to let workers claim jobs safely. That alone may remove the need for a broker at moderate scale. Redis would then handle rate limiting per job board and short-lived locks, and Kafka only if I needed durable, replayable event streams between separate services. Since each of those is a new operational burden, I'd add it only when a measured bottleneck justified it. I'd also treat Claude API calls as an unreliable dependency, with timeouts, bounded retries with backoff, and a cap on concurrency. My first step in a new codebase would be to read how your existing queues handle retries and ordering, then match that.",
+        "traps_to_avoid": "Do not claim to have run Kafka, Redis or Kubernetes. Do not invent specifics about the current Novrant implementation, such as a queue or locking scheme, that are not in the resume. Do not dismiss SQLite as a toy. Do not propose Kafka as the default answer to every scaling question.",
+        "evidence_used": [
+          "Run 50+ AI agents across 250+ job boards, scoring each role against a CV before applying and sending follow-up outreach",
+          "Built the full stack solo with FastAPI, Jinja2 and HTMX, SQLite, Playwright and Claude",
+          "Skills: PostgreSQL, SQLite, FastAPI, Claude / LLM integration, multi-agent systems",
+          "Gaps: Kafka, Redis, microservices"
+        ]
+      },
+      {
+        "question": "Take a FastAPI service backed by Postgres and get it into production on Kubernetes on AWS with zero downtime. Cover the Docker image, the CI/CD pipeline, health checks, database migrations and rollback. Your resume shows Render, Railway and Vercel, so tell me where your real experience stops and where you would be learning on the job.",
+        "why_you_ask": "Docker, Kubernetes, AWS and CI/CD are all in the JD, and none appear on the resume. I want to see whether the candidate can reason about deployment fundamentals and be candid about the boundary of their experience.",
+        "perfect_answer": "Where my experience stops: I've deployed on managed platforms. For the Gym Management project I hosted the FastAPI backend and PostgreSQL on Render and served the three front-ends from GitHub Pages. I have not run Docker or Kubernetes in production or managed AWS infrastructure, and CI/CD is not a listed skill of mine. So below is how I would approach it, not a record of what I've done.\n\nFor the image, I'd use a slim Python base, pinned dependencies, a non-root user, and a multi-stage build so the runtime image is small. For CI, every change would run the tests and linting, build the image, tag it with the commit SHA and push it to a registry, and the deploy step would reference that immutable tag. On Kubernetes, I'd use a Deployment with a rolling update, readiness and liveness probes, resource requests and limits, and config and secrets kept out of the image. The readiness probe would check actual dependencies, so traffic only reaches a pod that can serve it. For migrations, I'd use the expand-and-contract pattern. Schema changes must be backward compatible with the previous app version, so a rolling deploy and a rollback are both safe. Rollback means redeploying the previous image tag, which only works if the schema is compatible with both versions.\n\nThe closest real experience I have is release discipline from AstraZeneca. I took the MODA 3.1.2 to 3.1.4 upgrade through formal change control and computer-system validation without breaking any validated workflow across 25+ GxP systems. That taught me to treat every release as gated, reversible and evidenced, and that habit carries straight over to a CI/CD pipeline. In my first weeks I would read your existing Dockerfiles, pipeline definitions and Helm charts or manifests before proposing anything, and I'd ship a small low-risk service change through the pipeline first to learn the process end to end.",
+        "traps_to_avoid": "Do not bluff Kubernetes or AWS knowledge with buzzwords such as service mesh or autoscaling policies. Do not say Render is the same as Kubernetes. Do not claim hands-on CI/CD or Docker experience that is not on the resume. Do not offer the AstraZeneca change-control work as equivalent to engineering CI/CD. Present it only as a transferable habit.",
+        "evidence_used": [
+          "Hosted the backend and PostgreSQL on Render and the front-ends on GitHub Pages (Gym Management project)",
+          "Completed the MODA 3.1.2 to 3.1.4 upgrade through formal change control and computer-system validation",
+          "Kept 25+ validated GxP systems supported",
+          "Skills: Render, Railway, Vercel, Git & GitHub, Linux servers",
+          "Gaps: Docker, Kubernetes, AWS, CI/CD"
+        ]
+      },
+      {
+        "question": "In your gym project you replaced a static QR code with a rotating 30-second one to stop code sharing. Design the REST API behind gym entry. How do you validate a scan, handle replay and clock skew, and model it in Postgres so it stays correct under concurrent scans? Then tell me how you would test it with pytest, since I don't see pytest or any API-design tooling on your resume.",
+        "why_you_ask": "This tests depth on a concrete claim: the rotating QR code, Postgres and the REST API. It also probes the API-design and pytest gaps, and shows whether the candidate reasons about correctness, security and testing rather than just features.",
+        "perfect_answer": "The reasoning behind the rotating code was simple. A static QR can be screenshotted and shared, so I made it expire every 30 seconds and chose installable PWAs over native apps to keep delivery fast. I'm not going to describe implementation details beyond that, because the resume doesn't capture them. What follows is how I'd design it properly.\n\nFor the API, the member app would request a short-lived token from an authenticated endpoint. The token would be signed server-side and carry the member ID and an expiry. The staff or gate scanner would call POST /entries with the scanned token. The server verifies the signature, checks the expiry with a small tolerance window for clock skew, and checks the membership is active. To stop replay inside the window, the token has a unique ID, and I'd insert it into a table with a unique constraint. A second scan with the same ID fails on the constraint, and that is atomic under concurrency, so correctness does not rely on application-level checks. The response should be explicit: 201 on success, 401 or 403 for an invalid or expired token, 409 for a replay, with a stable error body. I'd also make the endpoint safe to retry from a flaky gate device by returning the original result for a duplicate request from the same scanner.\n\nFor Postgres, I'd have members, memberships with a status and validity dates, and an entries table with an index on member and time for reporting. Writes would use a single transaction.\n\nOn pytest, you're right that it isn't listed on my resume, and I haven't built a pytest suite I can point to. My nearest real experience is formal validation at AstraZeneca, where I verified changes against defined requirements and checked data in migrations at Hexaware. I'd carry that mindset over. I'd use pytest with FastAPI's TestClient and a real Postgres test database, with fixtures for members and memberships. Tests would cover valid scan, expired token, token just inside and outside the skew window, replay returning 409, inactive membership, and two concurrent scans of the same token where only one succeeds. I'd run them in CI so the replay and concurrency guarantees can't regress silently.",
+        "traps_to_avoid": "Do not claim the original project already had HMAC signing, replay tables or tests unless that is true. Do not claim pytest experience. Do not stop at happy-path endpoints. Do not rely on an in-memory check for replay protection, because it breaks with more than one instance.",
+        "evidence_used": [
+          "Prevented shared entry codes with a rotating 30-second QR instead of a static one, and chose installable PWAs over native apps",
+          "Delivered a gym system with a backend API, QR entry, membership activation, hosted on Render with PostgreSQL",
+          "Confirmed data arrived correctly when moving it between systems (Hexaware)",
+          "Took changes through formal change control and computer-system validation (AstraZeneca)",
+          "Skills: FastAPI, REST API, PostgreSQL, SQL",
+          "Gaps: pytest, API design"
+        ]
+      }
+    ]
+  },
+  "rewrite": [
+    {
+      "kind": "role",
+      "title": "Founder",
+      "company": "Novrant AI (novrantai.com)",
+      "dates": "2024 – Present",
+      "after": [
+        "Run 50+ AI agents across 250+ job boards by scoring each role against a candidate's CV before applying and sending follow-up outreach to contacts the agents find.",
+        "Built the full stack solo, using FastAPI, Jinja2 and HTMX, SQLite, Playwright browser automation and Claude for scoring and copy.",
+        "Run Novrant AI as a paid product on three tiers with three active collaborations in progress by building an internal billing and invoicing tool for clients."
+      ],
+      "before": [
+        "Autonomous job-application SaaS · formerly Jobot Job-application platform that runs 50+ AI agents across 250+ job boards, scoring each role against a candidate's CV before applying and sending follow-up outreach to contacts it finds.",
+        "Built the full stack solo: FastAPI with a Jinja2 and HTMX frontend, SQLite, Playwright browser automation, and Claude for scoring and copy.",
+        "Runs as a paid product on three tiers, with an internal billing and invoicing tool for clients; three active collaborations in progress."
+      ]
+    },
+    {
+      "kind": "role",
+      "title": "Team Leader",
+      "company": "The Jockey Club · Liverpool, United Kingdom",
+      "dates": "Mar 2025 – Present",
+      "after": [
+        "Lead a front-line team and own the numbers the venue is measured on by planning each shift.",
+        "Cut the time new starters take to get up to speed by training them.",
+        "Kept the team pulling together through busy events by settling the day's problems on the floor."
+      ],
+      "before": [
+        "Lead a front-line team, plan the shift, and own the numbers the venue is measured on.",
+        "Train new starters and cut the time it takes them to get up to speed.",
+        "Settle the day's problems on the floor and keep the team pulling together through busy events."
+      ]
+    },
+    {
+      "kind": "role",
+      "title": "Quality Control Analyst / Data Analyst",
+      "company": "AstraZeneca · Chennai, India",
+      "dates": "Jul 2022 – Aug 2024",
+      "after": [
+        "Kept 25+ validated GxP systems supported, including MODA versions 3.1.2 and 3.1.4 and twelve other business-critical applications, by handling day-to-day application support and enhancements.",
+        "Kept QC teams supplied with the reports they depended on by running day-to-day MODA QC-microbiology data, covering sample scheduling, paperless capture and trending.",
+        "Protected audit trails, e-signatures and sample traceability through each release by keeping every change within 21 CFR Part 11 and ALCOA+ rules.",
+        "Completed the 3.1.2 to 3.1.4 upgrade without breaking any validated workflow by taking it through formal change control and computer-system validation.",
+        "Kept production data pipelines and their servers running by building and maintaining them, including CyberArk accessor changes and SAP file administration.",
+        "Kept the systems stable by working with QC, microbiology and IT to clear recurring issues and writing the technical notes and performance checks."
+      ],
+      "before": [
+        "Supported and enhanced the global MODA environmental-monitoring platform across versions 3.1.2 and 3.1.4, plus twelve other business-critical applications, as part of a portfolio of 25+ validated GxP systems.",
+        "Ran the day-to-day QC-microbiology data in MODA: sample scheduling, paperless capture, trending, and the reports the QC teams depended on.",
+        "Kept every change inside 21 CFR Part 11 and ALCOA+ rules, protecting audit trails, e-signatures and sample traceability through each release.",
+        "Took the 3.1.2 to 3.1.4 upgrade through formal change control and computer-system validation without breaking any validated workflow.",
+        "Built and maintained production data pipelines and the servers behind them, including CyberArk accessor changes and SAP file administration.",
+        "Worked with QC, microbiology and IT to clear recurring issues, and wrote the technical notes and performance checks that kept the systems stable."
+      ]
+    },
+    {
+      "kind": "role",
+      "title": "Associate Software Engineer",
+      "company": "Hexaware Technologies · Chennai, India",
+      "dates": "Jan 2022 – Aug 2024",
+      "after": [
+        "Delivered service-enhancement and data-migration projects for enterprise clients, confirming data arrived correctly by moving it between systems and checking it.",
+        "Helped slow processes hold up under heavier load by handling application support and troubleshooting and tuning those processes.",
+        "Turned tickets around under tight deadlines, earning recognition from clients and managers, by delivering through Agile sprints."
+      ],
+      "before": [
+        "Worked on service-enhancement and data-migration projects for enterprise clients, moving data between systems and checking it arrived correctly.",
+        "Handled application support and troubleshooting, and tuned slow processes so they held up under heavier load.",
+        "Delivered against Agile sprints and was picked out by clients and managers for turning tickets around under tight deadlines."
+      ]
+    },
+    {
+      "kind": "project",
+      "title": "Gym Management System client project",
+      "company": "Bhoomi Fitness · Kengeri, Bengaluru",
+      "dates": "2026",
+      "after": [
+        "Delivered a complete gym system covering a marketing site, backend API, member app and staff app by building QR entry, workouts, cafeteria and membership activation.",
+        "Prevented shared entry codes by using a rotating 30-second QR code instead of a static one, and chose installable PWAs over native apps.",
+        "Kept the system live by hosting the backend and PostgreSQL on Render and serving the three front-ends from GitHub Pages."
+      ],
+      "before": [
+        "Complete system for a local gym: marketing site, backend API, a member app for QR entry, workouts and cafeteria, and a staff app for scanning and membership activation.",
+        "Chose installable PWAs over native apps, with a rotating 30-second QR code for entry instead of a static one that can be shared.",
+        "Backend and PostgreSQL on Render; the three front-ends served from GitHub Pages."
+      ]
+    },
+    {
+      "kind": "project",
+      "title": "Hospital Management System client project",
+      "company": "Shreya Hospital · Bengaluru, India",
+      "dates": "2026",
+      "after": [
+        "Set out to replace the manual front desk of a paper-based multispecialty hospital by building an all-in-one app and website.",
+        "Digitised appointments, rota, bed allocation, payments and insurance claims by building voice-based booking, a doctors' rota and acuity-based bed allocation.",
+        "Let the hospital try the system before committing to a rollout by shipping a live, callable demo."
+      ],
+      "before": [
+        "All-in-one app and website for a multispecialty hospital that still runs on paper, built to replace the manual front desk.",
+        "Covers voice-based appointment booking, a doctors' rota, acuity-based bed allocation, payments and insurance claims.",
+        "Shipping a live, callable demo the hospital can try before they commit to a rollout."
+      ]
+    }
+  ],
+  "originalSummary": "Software and data engineer with three years across regulated pharmaceutical IT, data analytics and full-stack product work. At AstraZeneca I supported the global MODA environmental-monitoring platform and a dozen other validated applications, working inside 21 CFR Part 11, ALCOA+ and GxP controls. Alongside that I founded Novrant AI and build software for local businesses, so I am used to carrying a system the whole way: the database, the backend, the server it runs on and the screen a person actually touches. I work mainly in Python and JavaScript, ship on a weekly cadence, and care about things that keep running after launch day.",
+  "newSummary": "Backend-minded software and data engineer with three years across regulated pharmaceutical IT, data analytics and full-stack product work. Build in Python with FastAPI and PostgreSQL and carry systems end to end: database, backend, server and interface. At AstraZeneca supported 25+ validated GxP systems under 21 CFR Part 11 and ALCOA+. Founded Novrant AI and ship weekly.",
+  "headline": {
+    "before": "Software & Data Engineer · Application Support · AI Systems",
+    "after": "Backend Engineer, Python | Python, Rest Api, Postgresql"
+  },
+  "model": {
+    "name": "Shashank Banavara Suresh",
+    "headline": "Backend Engineer, Python | Python, Rest Api, Postgresql",
+    "contact": "Bengaluru, India | +91 99000 99767 · +44 7823 706272 | Shashankbs_@outlook.com | github.com/ShashankG-G | novrantai.com",
+    "summary": "Backend-minded software and data engineer with three years across regulated pharmaceutical IT, data analytics and full-stack product work. Build in Python with FastAPI and PostgreSQL and carry systems end to end: database, backend, server and interface. At AstraZeneca supported 25+ validated GxP systems under 21 CFR Part 11 and ALCOA+. Founded Novrant AI and ship weekly.",
+    "skills": [
+      {
+        "label": "Languages",
+        "items": [
+          "Python",
+          "SQL",
+          "Java",
+          "C",
+          "C++",
+          "JavaScript"
+        ],
+        "s": 3.5
+      },
+      {
+        "label": "Web & API",
+        "items": [
+          "REST (REST API)",
+          "FastAPI",
+          "React",
+          "HTMX",
+          "Jinja2",
+          "Playwright"
+        ],
+        "s": 3.5
+      },
+      {
+        "label": "Data",
+        "items": [
+          "PostgreSQL",
+          "Pandas",
+          "SQLite",
+          "Oracle",
+          "data pipelines",
+          "ETL",
+          "analytics"
+        ],
+        "s": 3.5
+      },
+      {
+        "label": "Infrastructure",
+        "items": [
+          "Linux servers",
+          "Git & GitHub",
+          "Render",
+          "Railway",
+          "Vercel",
+          "SAP",
+          "CyberArk"
+        ],
+        "s": 0
+      },
+      {
+        "label": "Regulated IT",
+        "items": [
+          "21 CFR Part 11",
+          "ALCOA+",
+          "GxP / GMP",
+          "computer-system validation",
+          "change control"
+        ],
+        "s": 0
+      },
+      {
+        "label": "AI & Automation",
+        "items": [
+          "Claude / LLM integration",
+          "browser agents",
+          "multi-agent systems",
+          "prompt design"
+        ],
+        "s": 0
+      },
+      {
+        "label": "Ways of working",
+        "items": [
+          "Agile",
+          "ITIL",
+          "team leadership",
+          "client and stakeholder handling"
+        ],
+        "s": 0
+      }
+    ],
+    "experience": [
+      {
+        "title": "Founder",
+        "company": "Novrant AI (novrantai.com)",
+        "header": "Novrant AI · Founder novrantai.com",
+        "lines": [
+          "Novrant AI · Founder novrantai.com"
+        ],
+        "dates": "2024 – Present",
+        "bullets": [
+          "Run 50+ AI agents across 250+ job boards by scoring each role against a candidate's CV before applying and sending follow-up outreach to contacts the agents find.",
+          "Built the full stack solo, using FastAPI, Jinja2 and HTMX, SQLite, Playwright browser automation and Claude for scoring and copy.",
+          "Run Novrant AI as a paid product on three tiers with three active collaborations in progress by building an internal billing and invoicing tool for clients."
+        ],
+        "founder": true,
+        "rel": 2
+      },
+      {
+        "title": "Team Leader",
+        "company": "The Jockey Club · Liverpool, United Kingdom",
+        "header": "Team Leader | The Jockey Club · Liverpool, United Kingdom",
+        "lines": [
+          "Team Leader",
+          "The Jockey Club · Liverpool, United Kingdom"
+        ],
+        "dates": "Mar 2025 – Present",
+        "bullets": [
+          "Lead a front-line team and own the numbers the venue is measured on by planning each shift.",
+          "Cut the time new starters take to get up to speed by training them.",
+          "Kept the team pulling together through busy events by settling the day's problems on the floor."
+        ],
+        "raw": {
+          "header": "Team Leader | The Jockey Club · Liverpool, United Kingdom",
+          "lines": [
+            "Team Leader",
+            "The Jockey Club · Liverpool, United Kingdom"
+          ],
+          "start": {
+            "y": 2025,
+            "m": 3
+          },
+          "end": {
+            "y": 9999,
+            "m": 12,
+            "present": true
+          },
+          "bullets": [
+            "Lead a front-line team, plan the shift, and own the numbers the venue is measured on.",
+            "Train new starters and cut the time it takes them to get up to speed.",
+            "Settle the day's problems on the floor and keep the team pulling together through busy events."
+          ],
+          "rawDate": "Mar 2025 – Present",
+          "rawStart": "Mar 2025",
+          "rawEnd": "Present",
+          "sub": true,
+          "title": "Team Leader",
+          "company": "The Jockey Club · Liverpool, United Kingdom"
+        },
+        "rel": 0
+      },
+      {
+        "title": "Quality Control Analyst / Data Analyst",
+        "company": "AstraZeneca · Chennai, India",
+        "header": "Quality Control Analyst / Data Analyst | AstraZeneca · Chennai, India",
+        "lines": [
+          "Quality Control Analyst / Data Analyst",
+          "AstraZeneca · Chennai, India"
+        ],
+        "dates": "Jul 2022 – Aug 2024",
+        "bullets": [
+          "Kept 25+ validated GxP systems supported, including MODA versions 3.1.2 and 3.1.4 and twelve other business-critical applications, by handling day-to-day application support and enhancements.",
+          "Kept QC teams supplied with the reports they depended on by running day-to-day MODA QC-microbiology data, covering sample scheduling, paperless capture and trending.",
+          "Protected audit trails, e-signatures and sample traceability through each release by keeping every change within 21 CFR Part 11 and ALCOA+ rules.",
+          "Completed the 3.1.2 to 3.1.4 upgrade without breaking any validated workflow by taking it through formal change control and computer-system validation.",
+          "Kept production data pipelines and their servers running by building and maintaining them, including CyberArk accessor changes and SAP file administration.",
+          "Kept the systems stable by working with QC, microbiology and IT to clear recurring issues and writing the technical notes and performance checks."
+        ],
+        "raw": {
+          "header": "Quality Control Analyst / Data Analyst | AstraZeneca · Chennai, India",
+          "lines": [
+            "Quality Control Analyst / Data Analyst",
+            "AstraZeneca · Chennai, India"
+          ],
+          "start": {
+            "y": 2022,
+            "m": 7
+          },
+          "end": {
+            "y": 2024,
+            "m": 8
+          },
+          "bullets": [
+            "Supported and enhanced the global MODA environmental-monitoring platform across versions 3.1.2 and 3.1.4, plus twelve other business-critical applications, as part of a portfolio of 25+ validated GxP systems.",
+            "Ran the day-to-day QC-microbiology data in MODA: sample scheduling, paperless capture, trending, and the reports the QC teams depended on.",
+            "Kept every change inside 21 CFR Part 11 and ALCOA+ rules, protecting audit trails, e-signatures and sample traceability through each release.",
+            "Took the 3.1.2 to 3.1.4 upgrade through formal change control and computer-system validation without breaking any validated workflow.",
+            "Built and maintained production data pipelines and the servers behind them, including CyberArk accessor changes and SAP file administration.",
+            "Worked with QC, microbiology and IT to clear recurring issues, and wrote the technical notes and performance checks that kept the systems stable."
+          ],
+          "rawDate": "Jul 2022 – Aug 2024",
+          "rawStart": "Jul 2022",
+          "rawEnd": "Aug 2024",
+          "sub": true,
+          "title": "Quality Control Analyst / Data Analyst",
+          "company": "AstraZeneca · Chennai, India"
+        },
+        "rel": 0
+      },
+      {
+        "title": "Associate Software Engineer",
+        "company": "Hexaware Technologies · Chennai, India",
+        "header": "Associate Software Engineer | Hexaware Technologies · Chennai, India",
+        "lines": [
+          "Associate Software Engineer",
+          "Hexaware Technologies · Chennai, India"
+        ],
+        "dates": "Jan 2022 – Aug 2024",
+        "bullets": [
+          "Delivered service-enhancement and data-migration projects for enterprise clients, confirming data arrived correctly by moving it between systems and checking it.",
+          "Helped slow processes hold up under heavier load by handling application support and troubleshooting and tuning those processes.",
+          "Turned tickets around under tight deadlines, earning recognition from clients and managers, by delivering through Agile sprints."
+        ],
+        "raw": {
+          "header": "Associate Software Engineer | Hexaware Technologies · Chennai, India",
+          "lines": [
+            "Associate Software Engineer",
+            "Hexaware Technologies · Chennai, India"
+          ],
+          "start": {
+            "y": 2022,
+            "m": 1
+          },
+          "end": {
+            "y": 2024,
+            "m": 8
+          },
+          "bullets": [
+            "Worked on service-enhancement and data-migration projects for enterprise clients, moving data between systems and checking it arrived correctly.",
+            "Handled application support and troubleshooting, and tuned slow processes so they held up under heavier load.",
+            "Delivered against Agile sprints and was picked out by clients and managers for turning tickets around under tight deadlines."
+          ],
+          "rawDate": "Jan 2022 – Aug 2024",
+          "rawStart": "Jan 2022",
+          "rawEnd": "Aug 2024",
+          "sub": true,
+          "title": "Associate Software Engineer",
+          "company": "Hexaware Technologies · Chennai, India"
+        },
+        "rel": 0
+      }
+    ],
+    "projects": [
+      {
+        "title": "Gym Management System client project",
+        "sub": "Bhoomi Fitness · Kengeri, Bengaluru",
+        "dates": "2026",
+        "bullets": [
+          "Delivered a complete gym system covering a marketing site, backend API, member app and staff app by building QR entry, workouts, cafeteria and membership activation.",
+          "Prevented shared entry codes by using a rotating 30-second QR code instead of a static one, and chose installable PWAs over native apps.",
+          "Kept the system live by hosting the backend and PostgreSQL on Render and serving the three front-ends from GitHub Pages."
+        ]
+      },
+      {
+        "title": "Hospital Management System client project",
+        "sub": "Shreya Hospital · Bengaluru, India",
+        "dates": "2026",
+        "bullets": [
+          "Set out to replace the manual front desk of a paper-based multispecialty hospital by building an all-in-one app and website.",
+          "Digitised appointments, rota, bed allocation, payments and insurance claims by building voice-based booking, a doctors' rota and acuity-based bed allocation.",
+          "Let the hospital try the system before committing to a rollout by shipping a live, callable demo."
+        ]
+      },
+      {
+        "title": "Other client and venture work",
+        "sub": "",
+        "dates": "",
+        "bullets": [
+          "Also delivered: Gram & Graft (Clean-protein D2C brand), 2025; FairSell Google Cloud AI Builder Cup 2026 (Mis-selling compliance agent), 2026."
+        ],
+        "compressed": true
+      }
+    ],
+    "education": [
+      {
+        "line": "MSc, Big Data and High-Performance Computing",
+        "sub": "University of Liverpool, United Kingdom",
+        "dates": "2024 – Present"
+      },
+      {
+        "line": "BCA, Computer Network and Architecture",
+        "sub": "KLE Society's Degree College, Bengaluru",
+        "dates": "2019 – 2022"
+      },
+      {
+        "line": "Pre-University, Physics / Chemistry / Maths / Computer Science",
+        "sub": "Sharada PU College, Mangalore",
+        "dates": "2018 – 2019"
+      }
+    ],
+    "certifications": [
+      "AI Engineering (Coursiv)",
+      "AI Prompt Engineering (Coursiv)",
+      "Machine Learning (MATLAB)",
+      "Advanced ASP.NET",
+      "Project Management (PMI-affiliated)"
+    ],
+    "languages": [
+      "IELTS 8.0",
+      "English",
+      "Hindi",
+      "Kannada",
+      "Marathi",
+      "Irish"
+    ]
+  }
+}

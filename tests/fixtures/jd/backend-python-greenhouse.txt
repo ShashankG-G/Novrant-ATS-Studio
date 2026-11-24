@@ -1,0 +1,12 @@
+Backend Engineer, Python
+You will
+- Build and scale FastAPI and Django microservices
+- Own PostgreSQL schemas, Redis caching and Kafka event streams
+- Ship via CI/CD on Kubernetes and AWS
+Requirements
+- 4+ years Python backend experience
+- Strong SQL and PostgreSQL
+- Docker and Kubernetes
+- REST API design, testing with pytest
+Preferred
+- Terraform, GraphQL
