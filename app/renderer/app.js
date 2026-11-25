@@ -4,6 +4,17 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const STEPS = [['Resume', 'Upload your file'], ['Target', 'Company & role'], ['Job description', 'Paste the posting'], ['Analyse', 'Gaps, ATS, rebuild'], ['Results', 'Scores & files']];
 const S = { step: 0, file: null, peek: null, company: '', role: '', applyUrl: '', jd: '', ats: null, apiKey: '', model: 'claude-sonnet-5-5', facts: { linkedin: '', locationLine: '', workRights: '' }, positioning: { keepProjects: 3, founderAsExperience: false }, result: null, tab: 'overview', confirmed: [] };
 const stage = $('#stage');
+const AUTH = novrant.mode === 'web';
+S.cfg = { googleClientId: '', priceUsd: 24.99, serverKey: false, paymentsEnabled: true, emailSignup: true }; S.user = null;
+const api = (p, body) => fetch('/api/' + p, { method: body === undefined ? 'GET' : 'POST', headers: { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body), credentials: 'same-origin' })
+  .then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong. Please try again.'), { status: r.status, data: j }); return j; });
+const price = () => '$' + Number(S.cfg.priceUsd).toFixed(2);
+function renderAcct() {
+  const el = $('#acct'); if (!el) return; if (!AUTH || !S.user) { el.innerHTML = ''; return; }
+  const u = S.user; el.innerHTML = `<div class="acct"><div class="who" title="${esc(u.email)}">${esc(u.name || u.email)}</div><span class="chip ${u.paid ? 'mint' : u.trialAvailable ? 'amber' : 'coral'}">${u.paid ? 'Full access' : u.trialAvailable ? '1 free analysis left' : 'Free analysis used'}</span>${!u.paid && !u.trialAvailable ? `<button class="link" id="upg">Unlock ${price()}</button>` : ''}<button class="link" id="so">Sign out</button></div>`;
+  $('#so').onclick = async () => { try { await api('auth/logout', {}); } catch {} S.user = null; S.result = null; S.file = null; S.peek = null; S.step = 0; renderAcct(); renderRail(); loginView(); };
+  const up = $('#upg'); if (up) up.onclick = () => paywallView();
+}
 
 function renderRail() {
   $('#steps').innerHTML = STEPS.map((s, i) => `<li class="${i === S.step ? 'on' : i < S.step ? 'done' : ''}" data-i="${i}"><span class="dot">${i < S.step ? '✓' : i + 1}</span><span><b>${s[0]}</b><small>${s[1]}</small></span></li>`).join('');
@@ -22,6 +33,57 @@ async function setFile(name, data) {
   try { S.peek = await novrant.peek({ fileName: name, fileB64: data }); } catch (e) { S.peek = { ok: false, msg: e.message }; }
   VIEWS[0]();
 }
+
+function loadGoogle(cb) { if (window.google && google.accounts) return cb(); const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = cb; document.head.appendChild(s); }
+function afterAuth(user) { S.user = user; renderAcct(); renderRail(); go(0); }
+function loginView(note) {
+  const inApp = /Electron/i.test(navigator.userAgent); const g = S.cfg.googleClientId && !inApp;
+  stage.innerHTML = `<section class="card auth"><span class="eyebrow">Welcome</span><h1>Sign in to get started</h1><p class="sub">Your first analysis is free. After that, full access is ${price()}.</p>
+    ${note ? `<div class="callout info"><span class="ic">ℹ️</span><div>${esc(note)}</div></div>` : ''}
+    ${g ? '<div id="gbtn" class="gwrap"></div><div class="or"><span>or use your email</span></div>' : (S.cfg.googleClientId && inApp ? '<div class="callout info"><span class="ic">ℹ️</span><div>Google sign-in is not available inside the desktop window. Use email below, or open this app in your browser.</div></div>' : '')}
+    <div class="tabs" id="amode"><button class="tab on" data-m="signup">Create account</button><button class="tab" data-m="login">Sign in</button></div><div id="aform"></div><div id="amsg"></div>
+    <p class="tiny" style="color:var(--mut);margin-top:18px">By continuing you agree that your resume is processed on our server to produce your results, and deleted within 24 hours.</p></section>`;
+  const msg = (t, bad = true) => { $('#amsg').innerHTML = t ? `<div class="${bad ? 'err' : 'callout ok'}">${esc(t)}</div>` : ''; };
+  const busy = (b, on) => { b.disabled = on; b.dataset.t = b.dataset.t || b.textContent; b.textContent = on ? 'Please wait…' : b.dataset.t; };
+  let mode = 'signup'; const form = $('#aform');
+  const sw = (m) => { mode = m; document.querySelectorAll('#amode .tab').forEach((t) => t.classList.toggle('on', t.dataset.m === m)); msg(''); m === 'signup' ? signupForm() : loginForm(); };
+  document.querySelectorAll('#amode .tab').forEach((t) => t.onclick = () => sw(t.dataset.m));
+  function signupForm() {
+    form.innerHTML = `<label>Name <small>(optional)</small></label><input type="text" id="nm" autocomplete="name"><label>Email</label><input type="text" id="em" autocomplete="email" inputmode="email"><label>Password <small>(10+ characters, with a number or symbol)</small></label><input type="password" id="pw" autocomplete="new-password"><div class="actions"><span></span><button class="btn" id="go">Email me a code →</button></div>`;
+    $('#go').onclick = async () => { const b = $('#go'); busy(b, true); msg(''); try { await api('auth/signup', { email: $('#em').value, password: $('#pw').value, name: $('#nm').value }); codeStep($('#em').value, 'verify'); } catch (e) { msg(e.message); } busy(b, false); };
+  }
+  function codeStep(email, kind) {
+    const reset = kind === 'reset';
+    form.innerHTML = `<div class="callout ok"><span class="ic">✉️</span><div>If that address can receive mail, we sent a 6-digit code to <b>${esc(email)}</b>. It expires in 10 minutes.</div></div><label>6-digit code</label><input type="text" id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="code" placeholder="••••••">${reset ? '<label>New password</label><input type="password" id="np" autocomplete="new-password">' : ''}<div class="actions"><button class="btn ghost" id="rs">Resend code</button><button class="btn" id="go">${reset ? 'Set new password' : 'Verify & continue'}</button></div>`;
+    $('#cd').focus(); $('#cd').oninput = (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); };
+    $('#go').onclick = async () => { const b = $('#go'); busy(b, true); msg(''); try { if (reset) { await api('auth/reset', { email, code: $('#cd').value, password: $('#np').value }); sw('login'); msg('Password updated. Sign in with your new password.', false); } else { const r = await api('auth/verify', { email, code: $('#cd').value }); afterAuth(r.user); return; } } catch (e) { msg(e.message); } busy(b, false); };
+    $('#rs').onclick = async () => { msg(''); try { if (reset) await api('auth/forgot', { email }); else { msg('To resend, go back and press "Email me a code" again.', true); return; } msg('New code sent.', false); } catch (e) { msg(e.message); } };
+  }
+  function loginForm() {
+    form.innerHTML = `<label>Email</label><input type="text" id="em" autocomplete="email" inputmode="email"><label>Password</label><input type="password" id="pw" autocomplete="current-password"><div class="actions"><button class="link" id="fg">Forgot password?</button><button class="btn" id="go">Sign in →</button></div>`;
+    const submit = async () => { const b = $('#go'); busy(b, true); msg(''); try { const r = await api('auth/login', { email: $('#em').value, password: $('#pw').value }); afterAuth(r.user); return; } catch (e) { msg(e.message); } busy(b, false); };
+    $('#go').onclick = submit; $('#pw').onkeydown = (e) => { if (e.key === 'Enter') submit(); };
+    $('#fg').onclick = async () => { const email = $('#em').value; if (!email) return msg('Enter your email first.'); try { await api('auth/forgot', { email }); codeStep(email, 'reset'); } catch (e) { msg(e.message); } };
+  }
+  signupForm();
+  if (g) loadGoogle(() => { google.accounts.id.initialize({ client_id: S.cfg.googleClientId, callback: async (resp) => { msg(''); try { const r = await api('auth/google', { credential: resp.credential }); afterAuth(r.user); } catch (e) { msg(e.message); } } }); google.accounts.id.renderButton($('#gbtn'), { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'continue_with', width: 320 }); });
+}
+function paywallView(why) {
+  const back = S.result;
+  stage.innerHTML = `<section class="card paywall"><span class="eyebrow">${S.user && S.user.paid ? 'Full access' : 'Your free analysis is used'}</span><h1>Unlock full access</h1><p class="sub">${esc(why || 'You have used your one free analysis. Unlock to keep optimising resumes for every application.')}</p>
+    <div class="price"><b>${price()}</b><span>USD · one-time payment</span></div>
+    <ul class="perks"><li>Full analyses: ATS rebuild for any company, XYZ rewrite, bot scan, interview prep</li><li>Fair use: up to 20 analyses per day</li><li>Secure checkout by Stripe. We never see or store your card.</li></ul>
+    <div id="pmsg"></div><div class="actions">${back ? '<button class="btn ghost" id="bk">← Back to my results</button>' : '<span></span>'}<button class="btn go" id="pay" ${S.cfg.paymentsEnabled ? '' : 'disabled'}>Unlock for ${price()} →</button></div></section>`;
+  if (back) $('#bk').onclick = () => go(4);
+  $('#pay').onclick = async () => { const b = $('#pay'); b.disabled = true; b.textContent = 'Opening secure checkout…'; try { const r = await api('billing/checkout', {}); location.href = r.url; } catch (e) { $('#pmsg').innerHTML = `<div class="err">${esc(e.message)}</div>`; b.disabled = false; b.textContent = `Unlock for ${price()} →`; } };
+}
+async function confirmPayment() {
+  history.replaceState({}, '', location.pathname);
+  stage.innerHTML = `<section class="card"><span class="eyebrow">Payment</span><h1>Confirming your payment…</h1><p class="sub">This usually takes a few seconds.</p></section>`;
+  for (let i = 0; i < 20; i++) { try { const m = await api('me'); if (m.user && m.user.paid) { S.user = m.user; renderAcct(); confetti(); go(0); return true; } } catch {} await new Promise((r) => setTimeout(r, 2000)); }
+  stage.innerHTML = `<section class="card"><h1>Still waiting for confirmation</h1><p class="sub">If you completed the payment, access will appear within a minute. Refresh this page to check.</p></section>`; return true;
+}
+
 const VIEWS = [
   function upload() {
     const p = S.peek;
@@ -60,12 +122,12 @@ const VIEWS = [
       <label>Work-authorization line <small>(only if true)</small></label><input type="text" id="wr" value="${esc(S.facts.workRights)}" placeholder="e.g. Authorized to work in India">
       <div class="toggle"><input type="checkbox" id="fo" ${S.positioning.founderAsExperience ? 'checked' : ''}><div><b>List my startup as an Experience entry</b><br><small>Recommended if it's your most relevant engineering work.</small></div></div>
       <label>Projects to keep in full <small>(others are compressed)</small></label><select id="kp">${[1, 2, 3, 4].map((n) => `<option ${S.positioning.keepProjects === n ? 'selected' : ''}>${n}</option>`).join('')}</select></details>
-    <details style="margin-top:12px" open><summary><b>Claude API key</b> <small>(needed for XYZ rewrite, recruiter review, interview prep)</small></summary><input type="password" id="ak" placeholder="sk-ant-…" value="${esc(S.apiKey)}" autocomplete="off"><p class="tiny" style="color:var(--mut)">${novrant.mode === 'desktop' ? 'Stored encrypted by your OS.' : 'Kept in memory for this tab only.'} Without a key you still get the deterministic ATS fix.</p></details>
+    ${S.cfg.serverKey ? '' : `<details style="margin-top:12px" open><summary><b>Claude API key</b> <small>(needed for XYZ rewrite, recruiter review, interview prep)</small></summary><input type="password" id="ak" placeholder="sk-ant-…" value="${esc(S.apiKey)}" autocomplete="off"><p class="tiny" style="color:var(--mut)">${novrant.mode === 'desktop' ? 'Stored encrypted by your OS.' : 'Kept in memory for this tab only.'} Without a key you still get the deterministic ATS fix.</p></details>`}
     <div class="actions"><button class="btn ghost" id="back">← Back</button><button class="btn go" id="run">⚡ Analyse &amp; rebuild</button></div></section>`;
     const jp = async () => { S.jd = $('#jd').value; $('#run').disabled = S.jd.trim().length < 80; if (S.jd.trim().length < 80) { $('#jp').innerHTML = ''; return; } try { const r = await novrant.jdPreview({ jd: S.jd, role: S.role }); if (r.skills && r.skills.length) $('#jp').innerHTML = `<p class="sub" style="margin:12px 0 4px">Detected in the posting:</p>${r.skills.map((s) => `<span class="chip ${s.required ? 'coral' : ''}">${esc(s.name)}</span>`).join('')}`; } catch { } };
     $('#jd').addEventListener('input', jp); jp();
-    const save = () => { S.jd = $('#jd').value; S.facts = { linkedin: $('#li').value.trim(), locationLine: $('#lo').value.trim(), workRights: $('#wr').value.trim() }; S.positioning = { keepProjects: +$('#kp').value, founderAsExperience: $('#fo').checked }; S.apiKey = $('#ak').value.trim(); };
-    $('#back').onclick = () => { save(); go(1); }; $('#run').onclick = () => { save(); novrant.setSettings({ apiKey: S.apiKey }); go(3); };
+    const save = () => { S.jd = $('#jd').value; S.facts = { linkedin: $('#li').value.trim(), locationLine: $('#lo').value.trim(), workRights: $('#wr').value.trim() }; S.positioning = { keepProjects: +$('#kp').value, founderAsExperience: $('#fo').checked }; S.apiKey = $('#ak') ? $('#ak').value.trim() : ''; };
+    $('#back').onclick = () => { save(); go(1); }; $('#run').onclick = () => { save(); if (!AUTH) novrant.setSettings({ apiKey: S.apiKey }); go(3); };
   },
   async function analyse() {
     const PH = ['Reading your file', 'Detecting the ATS', 'Measuring ATS fidelity', 'Analysing the job description', 'Scoring match & recruiter searches', 'Rebuilding your resume', 'Re-testing on all 15 ATS models', 'Claude: recruiter, rewrite & interview'];
@@ -75,8 +137,9 @@ const VIEWS = [
     const onP = (s) => { const t = typeof s === 'string' ? s : (s.message || s.step || JSON.stringify(s)); $('#live').textContent = t; for (const [re, i] of MAP) if (re.test(t) && i >= idx) { idx = i; mark(i); break; } };
     try {
       const r = await novrant.analyze({ fileName: S.file.name, fileB64: S.file.b64, company: S.company, applyUrl: S.applyUrl || undefined, forceAts: S.forceAts, role: S.role, jd: S.jd, apiKey: S.apiKey || undefined, model: S.model, facts: S.facts, positioning: S.positioning, confirmedFacts: S.confirmed }, onP);
-      if (r.fatal) throw new Error(r.fatal); S.result = r; S.tab = 'overview'; go(4); confetti();
-    } catch (e) { stage.innerHTML = `<section class="card"><h1>That didn't work</h1><div class="err">${esc(e.message)}</div><div class="actions"><button class="btn ghost" id="b">← Back</button></div></section>`; $('#b').onclick = () => go(2); }
+      if (r.fatal) throw new Error(r.fatal); S.result = r; if (r.account) { S.user = r.account; renderAcct(); } S.tab = 'overview'; go(4); confetti();
+    } catch (e) { if (e.status === 402) return paywallView(e.message); if (e.status === 401) { S.user = null; renderAcct(); return loginView('Your session expired. Please sign in again.'); }
+      stage.innerHTML = `<section class="card"><h1>That didn't work</h1><div class="err">${esc(e.message)}</div><div class="actions"><button class="btn ghost" id="b">← Back</button></div></section>`; $('#b').onclick = () => go(2); }
   },
   function results() {
     const r = S.result; if (!r) return go(0);
@@ -93,15 +156,16 @@ const TABS = {
     const rec = r.recruiter && r.recruiter.score != null ? r.recruiter.score : null;
     el.innerHTML = `<div class="hero">${ring(r.after.overall ?? (mA * (.5 + .5 * fa / 100)), 'READINESS')}<div><h2>${esc(typeof r.verdict === 'object' ? 'Verdict: ' + r.verdict.after + (r.verdict.before !== r.verdict.after ? ' (was ' + r.verdict.before + ')' : '') : r.verdict || '')}</h2><p class="sub">Readiness = how well you match the job × how faithfully the ATS can read your file.</p>
       <div class="grid4"><div class="kpi"><small>ATS read-quality</small><b>${Math.round(fb)}→${Math.round(fa)}</b><div class="delta">${fa - fb >= 0 ? '+' : ''}${(fa - fb).toFixed(1)}</div></div><div class="kpi"><small>Keyword match</small><b>${Math.round(mB)}→${Math.round(mA)}</b></div><div class="kpi"><small>Recruiter score</small><b>${rec ?? '–'}</b><small>/100 (Claude)</small></div><div class="kpi"><small>Integrity</small><b>${(r.rebuild?.rejectedByIntegrity || []).length}</b><small>rewrites rejected</small></div></div></div></div>
-      <div class="callout hook"><span class="ic">💡</span><div><b>Honest truth:</b> the rebuild fixes how robots <i>read</i> you. The match score only rises with real evidence — see "What's missing" for the projects or experience that would genuinely move it.</div></div>
+      ${AUTH && S.user && !S.user.paid ? `<div class="callout hook"><span class="ic">🔓</span><div><b>That was your free analysis.</b> Unlock full access (${price()}) to analyse more resumes and jobs, or re-run this one with your real numbers. <button class="link" id="unl">Unlock →</button></div></div>` : ''}<div class="callout hook"><span class="ic">💡</span><div><b>Honest truth:</b> the rebuild fixes how robots <i>read</i> you. The match score only rises with real evidence — see "What's missing" for the projects or experience that would genuinely move it.</div></div>
       <h3>Read-quality on every ATS model <small style="font-weight:400;color:var(--mut)">(before → after)</small></h3><div class="atsgrid">${(r.after.allAts || []).map((a) => { const b = (r.allAtsBefore || []).find((x) => x.id === a.id); const v = a.docx; return `<div class="atsc"><b>${esc(a.name)}${r.ats && a.id === r.ats.id ? ' ★' : ''}</b><div class="sc"><div class="bar"><i style="width:${v}%;background:${col(v)}"></i></div>${b ? Math.round(b.score) + '→' : ''}${Math.round(v)}</div></div>`; }).join('')}</div>`;
+    const ub = $('#unl'); if (ub) ub.onclick = () => paywallView();
   },
   missing(r, el) {
     const rec = r.recruiter || {}; const rf = r.redFlags || [];
     el.innerHTML = `<h3>Top 5 missing keywords <small style="color:var(--mut);font-weight:400">(senior recruiter view)</small></h3>${(rec.top5_missing_keywords || []).map((k) => `<div class="item"><h4>${esc(k.keyword)} <span class="chip ${/^(have|real_have|already|evidenced|listed)/i.test(k.honest_status || '') ? 'mint' : 'amber'}">${esc(String(k.honest_status || '').replace(/_/g, ' '))}</span></h4><p>${esc(k.why_it_matters || k.why || '')}</p></div>`).join('') || '<p class="sub">Add an API key to get the recruiter review.</p>'}
       <h3>Gaps found by the engine</h3>${(r.gaps || []).slice(0, 16).map((g) => `<span class="chip ${g.status === 'adjacent' ? 'amber' : 'coral'}">${esc(g.skill)}${g.near ? ' (≈ ' + esc(g.near) + ')' : ''}</span>`).join('')}
       <h3>Resume red flags</h3>${rf.map((f) => `<div class="item"><span class="sev ${esc(f.sev || 'medium')}">${esc(f.sev || '')}</span> <b>${esc(f.title || f.code)}</b><p>${esc(f.evidence || '')}</p><p><small>${esc(f.why || '')}</small></p>${f.fix ? `<p><b>Fix:</b> ${esc(f.fix)}</p>` : ''}</div>`).join('') || '<p class="sub">None.</p>'}
-      ${(r.metricQuestions || []).length ? `<h3>Numbers only you know</h3><p class="sub">Answer honestly; we'll add them to the matching bullets. Leave blank to skip.</p>${r.metricQuestions.slice(0, 12).map((q, i) => `<label>${esc(q.question)}<br><small>${esc((q.bullet || '').slice(0, 140))}</small></label><input type="text" class="mq" data-i="${i}">`).join('')}<div class="actions"><span></span><button class="btn mint" id="rr">↻ Re-run with my numbers</button></div>` : ''}`;
+      ${(r.metricQuestions || []).length ? `<h3>Numbers only you know</h3><p class="sub">Answer honestly; we'll add them to the matching bullets. Leave blank to skip.</p>${r.metricQuestions.slice(0, 12).map((q, i) => `<label>${esc(q.question)}<br><small>${esc((q.bullet || '').slice(0, 140))}</small></label><input type="text" class="mq" data-i="${i}">`).join('')}<div class="actions"><span></span><button class="btn mint" id="rr">↻ Re-run with my numbers${AUTH && S.user && !S.user.paid ? ' (full access)' : ''}</button></div>` : ''}`;
     const b = $('#rr'); if (b) b.onclick = () => { const out = []; document.querySelectorAll('.mq').forEach((i) => { if (i.value.trim()) out.push({ question: r.metricQuestions[+i.dataset.i].question, bullet: r.metricQuestions[+i.dataset.i].bullet, answer: i.value.trim() }); }); S.confirmed = out; go(3); };
   },
   rewrite(r, el) {
@@ -122,7 +186,7 @@ const TABS = {
   },
   files(r, el) {
     const f = r.files || {};
-    el.innerHTML = `<p class="sub">Saved to <span class="mono">${esc(r.outDir || '')}</span></p><div class="copyrow">${[['docx', 'Word (.docx)', 'mint'], ['pdf', 'PDF', ''], ['txt', 'Plain text', 'ghost'], ['report', 'Full report (.md)', 'ghost']].filter((x) => f[x[0]]).map((x) => `<button class="btn ${x[2]}" data-k="${x[0]}">⬇ ${x[1]}</button>`).join('')}${novrant.mode === 'desktop' ? '<button class="btn ghost" id="of">📂 Open folder</button>' : ''}<button class="btn ghost" id="cp">⧉ Copy report for Novrant chat</button></div>
+    el.innerHTML = `${r.outDir ? `<p class="sub">Saved to <span class="mono">${esc(r.outDir)}</span></p>` : '<p class="sub">Download your files below. They are deleted from our server within 24 hours.</p>'}<div class="copyrow">${[['docx', 'Word (.docx)', 'mint'], ['pdf', 'PDF', ''], ['txt', 'Plain text', 'ghost'], ['report', 'Full report (.md)', 'ghost']].filter((x) => f[x[0]]).map((x) => `<button class="btn ${x[2]}" data-k="${x[0]}">⬇ ${x[1]}</button>`).join('')}${novrant.mode === 'desktop' ? '<button class="btn ghost" id="of">📂 Open folder</button>' : ''}<button class="btn ghost" id="cp">⧉ Copy report for Novrant chat</button></div>
       <div class="callout ok"><span class="ic">${f.docx && (r.after.minDocx ?? 100) >= 94 ? '🏆' : '✅'}</span><div>${r.ats ? `Prefers <b>${esc(r.ats.prefers || 'docx').toUpperCase()}</b> for ${esc(r.ats.name || '')}. ` : ''}Upload the DOCX unless the portal asks for PDF.</div></div>
       <h3>How it was tested</h3><ul><li>Your original and new files were re-extracted and scored against 15 ATS reading behaviours.</li><li>Text-layer outputs verified with independent parsers (pdftotext, pdfminer, python-docx).</li><li>Every rewritten bullet was checked: no new skills or numbers unless you confirmed them.</li></ul>
       <details><summary>Report preview</summary><pre style="white-space:pre-wrap" class="mono">${esc((r.reportText || '').slice(0, 6000))}</pre></details>`;
@@ -130,4 +194,12 @@ const TABS = {
     const of = $('#of'); if (of) of.onclick = () => novrant.openFolder(f.docx || f.pdf); $('#cp').onclick = async () => { await novrant.copy(r.reportText || ''); toast('Report copied — paste it into Novrant chat'); };
   },
 };
-(async () => { try { const s = await novrant.getSettings(); S.apiKey = s.apiKey || ''; S.model = s.model || S.model; } catch { } renderRail(); VIEWS[0](); })();
+(async () => {
+  renderRail();
+  if (!AUTH) { try { const st = await novrant.getSettings(); S.apiKey = st.apiKey || ''; S.model = st.model || S.model; } catch { } return VIEWS[0](); }
+  try { S.cfg = { ...S.cfg, ...(await api('config')) }; const m = await api('me'); S.user = m.user; } catch { }
+  renderAcct(); if (!S.user) return loginView();
+  if (/[?&]paid=1/.test(location.search)) return confirmPayment();
+  if (/[?&]canceled=1/.test(location.search)) { history.replaceState({}, '', location.pathname); return paywallView('Payment was cancelled. You have not been charged.'); }
+  VIEWS[0]();
+})();

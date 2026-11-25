@@ -1,7 +1,7 @@
 'use strict';
 // In the desktop app the preload script defines window.novrant. In a browser (web mode) talk to the local server instead.
 if (!window.novrant) {
-  const post = async (fn, body) => { const r = await fetch('/api/' + fn, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Request failed'); return j; };
+  const post = async (fn, body) => { const r = await fetch('/api/' + fn, { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body || {}) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'Request failed'), { status: r.status, data: j }); return j; };
   let apiKey = ''; let model = 'claude-sonnet-5-5';
   window.novrant = { mode: 'web',
     companies: () => post('companies'), detect: (a) => post('detect', a), peek: (a) => post('peek', a), jdPreview: (a) => post('jdPreview', a),

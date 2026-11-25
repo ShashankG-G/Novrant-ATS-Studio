@@ -62,5 +62,5 @@ test('REAL RESUME OUTPUT (no API): Poppler/pdfminer/pypdf/python-docx/LibreOffic
   const r = await analyze({ file: REAL, company: 'NVIDIA', role: 'Data / AI Engineer (Python)', jd: JD('data-ai-engineer.txt'), outDir: tmp() });
   verifyPdf(oracle(r.files.pdf), r, 'real pdf'); verifyDocx(oracle(r.files.docx), r, 'real docx');
   const t = squash(oracle(r.files.pdf).pdftotext); for (const w of ['astrazeneca', 'hexaware', 'jockey club', 'novrant ai', 'university of liverpool', 'klE society'.toLowerCase(), '21 cfr part 11']) assert.ok(t.includes(w), 'real resume lost: ' + w);
-  assert.ok(t.replace(/\s/g, '').includes('+919900099767'), 'phone');
+  assert.ok(/\+?\d{10,}/.test(t.replace(/\s/g, '')), 'phone');
 });

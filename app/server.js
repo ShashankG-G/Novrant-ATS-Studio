@@ -1,27 +1,228 @@
 'use strict';
-/** Local web mode: same UI in a browser (for the Novrant website demo / testing). Binds to 127.0.0.1 only. */
+/** Novrant ATS Studio web server: mandatory login (Google or email + code), one free analysis, then Stripe-paid access. */
 const http = require('http'); const fs = require('fs'); const path = require('path'); const os = require('os');
-const svc = require('./service');
-const ROOT = path.join(__dirname, 'renderer'); const OUT = path.join(os.tmpdir(), 'novrant-web-out');
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.pdf': 'application/pdf', '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
-const channels = new Map();
-function body(req) { return new Promise((res, rej) => { const c = []; let n = 0; req.on('data', (d) => { n += d.length; if (n > 40e6) { rej(new Error('too large')); req.destroy(); } else c.push(d); }); req.on('end', () => { try { res(JSON.parse(Buffer.concat(c).toString() || '{}')); } catch (e) { rej(e); } }); }); }
-const send = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
-const server = http.createServer(async (req, res) => {
-  const u = new URL(req.url, 'http://x');
-  try {
-    if (req.method === 'GET' && u.pathname === '/api/progress') { res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' }); channels.set(u.searchParams.get('id'), res); req.on('close', () => channels.delete(u.searchParams.get('id'))); res.write(': ok\n\n'); return; }
-    if (req.method === 'GET' && u.pathname === '/api/file') { const f = path.resolve(u.searchParams.get('p') || ''); if (!f.startsWith(OUT + path.sep) || !fs.existsSync(f)) { res.writeHead(404); return res.end('not found'); } res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream', 'content-disposition': `${u.searchParams.get('dl') ? 'attachment' : 'inline'}; filename="${path.basename(f)}"` }); return fs.createReadStream(f).pipe(res); }
-    if (req.method === 'GET' && u.pathname === '/healthz') { res.writeHead(200); return res.end('ok'); }
-    if (req.method === 'POST' && u.pathname.startsWith('/api/')) {
-      const fn = u.pathname.slice(5); const a = await body(req);
-      if (fn === 'health') return send(res, 200, { ok: true }); if (fn === 'companies') return send(res, 200, svc.companies()); if (fn === 'detect') return send(res, 200, svc.detect(a)); if (fn === 'peek') return send(res, 200, await svc.peek(a)); if (fn === 'jdPreview') return send(res, 200, svc.jdPreview(a));
-      if (fn === 'analyze') { const ch = a.progressId; const r = await svc.run(a, OUT, (s) => { const c = channels.get(ch); if (c) c.write(`data: ${JSON.stringify(s)}\n\n`); }); return send(res, 200, r); }
-      return send(res, 404, { error: 'unknown' });
+const svc = require('./service'); const { createStore } = require('./auth/store'); const S = require('./auth/security');
+const { verifyGoogleIdToken } = require('./auth/google'); const stripe = require('./auth/stripe'); const { createMailer } = require('./auth/mail');
+
+const ROOT = path.join(__dirname, 'renderer');
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.pdf': 'application/pdf', '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
+const DL_EXT = new Set(['.pdf', '.docx', '.md', '.txt']);
+const MIN = 60e3, HOUR = 3600e3, DAY = 24 * HOUR;
+
+async function createApp(opts = {}) {
+  const env = opts.env || process.env; const now = opts.now || Date.now; const prod = env.NODE_ENV === 'production';
+  const publicUrl = (env.PUBLIC_URL || '').replace(/\/+$/, '');
+  const secret = env.APP_SECRET || (prod ? null : 'dev-only-secret-not-for-production-use-0000');
+  if (!secret || secret.length < 32) throw new Error('APP_SECRET (32+ random characters) is required in production.');
+  if (prod && !publicUrl) throw new Error('PUBLIC_URL (https://your-domain) is required in production.');
+  const store = opts.store || await createStore({ databaseUrl: env.DATABASE_URL, sqliteFile: env.SQLITE_FILE || path.join(process.cwd(), 'data', 'novrant.sqlite') });
+  if (prod && store.kind !== 'postgres' && env.ALLOW_EPHEMERAL_DB !== '1') throw new Error('DATABASE_URL (Postgres) is required in production so the free-trial record survives redeploys.');
+  const mailer = opts.mailer || createMailer(env); const limiter = S.createLimiter(now);
+  const googleVerify = opts.googleVerify || ((tok) => verifyGoogleIdToken(tok, { clientId: env.GOOGLE_CLIENT_ID, now }));
+  const stripeFetch = opts.stripeFetch || fetch; const runAnalysis = opts.analyzeFn || svc.run;
+  const OUT = opts.outRoot || path.join(os.tmpdir(), 'novrant-web-out'); fs.mkdirSync(OUT, { recursive: true });
+  const priceCents = Number(env.PRICE_CENTS || 2499); const paidDailyCap = Number(env.PAID_DAILY_CAP || 20); const maxConcurrent = Number(env.MAX_CONCURRENT || 3);
+  const trustProxy = env.TRUST_PROXY === '1' || prod; const secureCookie = prod ? true : publicUrl.startsWith('https://');
+  const COOKIE = secureCookie ? '__Host-sid' : 'sid'; const SESSION_MS = 14 * DAY; const CODE_MS = 10 * MIN;
+  const allowedOrigin = publicUrl ? new URL(publicUrl).origin : null;
+  let active = 0; const userActive = new Set(); const channels = new Map();
+
+  const ip = (req) => { if (trustProxy) { const x = String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean); if (x.length) return x[x.length - 1]; } return req.socket.remoteAddress || 'unknown'; };
+  const headers = (extra = {}) => ({
+    'content-security-policy': "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: https://*.googleusercontent.com; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'none'; form-action 'self' https://checkout.stripe.com; frame-ancestors 'none'",
+    'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'strict-origin-when-cross-origin', 'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+    'cross-origin-opener-policy': 'same-origin-allow-popups', ...(secureCookie ? { 'strict-transport-security': 'max-age=31536000; includeSubDomains' } : {}), ...extra });
+  const send = (res, code, obj, extra = {}) => { res.writeHead(code, headers({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra })); res.end(JSON.stringify(obj)); };
+  const fail = (res, code, error, extra) => send(res, code, { error }, extra);
+  const readBody = (req, limit) => new Promise((resolve, reject) => { const c = []; let n = 0; req.on('data', (d) => { n += d.length; if (n > limit) { reject(Object.assign(new Error('too large'), { status: 413 })); req.destroy(); } else c.push(d); }); req.on('end', () => resolve(Buffer.concat(c))); req.on('error', reject); });
+  const readJson = async (req, limit = 64 * 1024) => { if (!/^application\/json/i.test(req.headers['content-type'] || '')) throw Object.assign(new Error('bad content type'), { status: 415 }); try { return JSON.parse((await readBody(req, limit)).toString() || '{}'); } catch (e) { if (e.status) throw e; throw Object.assign(new Error('bad json'), { status: 400 }); } };
+  const originOk = (req) => { const o = req.headers.origin; if (!o) return true; if (allowedOrigin) return o === allowedOrigin; try { return new URL(o).host === req.headers.host; } catch { return false; } };
+
+  const publicUser = (u) => u && ({ id: u.id, email: u.email, name: u.name || '', paid: !!u.paid_at, trialAvailable: !u.paid_at && (u.trial_state === 'unused' || (u.trial_state === 'reserved' && now() - u.trial_reserved_at > 15 * MIN)) });
+  async function sessionUser(req) {
+    const tok = S.parseCookies(req.headers.cookie)[COOKIE]; if (!tok || tok.length > 100) return null;
+    const row = await store.get('SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ?', [S.sha256(tok), now()]); return row || null;
+  }
+  async function startSession(req, res, user) {
+    const tok = S.newToken(); await store.run('INSERT INTO sessions (id_hash, user_id, created_at, expires_at, ip, ua) VALUES (?,?,?,?,?,?)', [S.sha256(tok), user.id, now(), now() + SESSION_MS, ip(req), String(req.headers['user-agent'] || '').slice(0, 200)]);
+    return { 'set-cookie': `${COOKIE}=${tok}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_MS / 1000}${secureCookie ? '; Secure' : ''}` };
+  }
+  const clearCookie = () => ({ 'set-cookie': `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secureCookie ? '; Secure' : ''}` });
+  const hashCode = (norm, purpose, code) => S.hmac(secret, `${norm}|${purpose}|${code}`);
+
+  async function issueCode(norm, email, purpose, req, { pwHash = null, name = null } = {}) {
+    const recent = await store.all('SELECT created_at FROM codes WHERE email_norm = ? AND purpose = ? AND created_at > ? ORDER BY created_at DESC', [norm, purpose, now() - HOUR]);
+    if (recent.length >= 5) return { limited: true, wait: 600 };
+    if (recent.length && now() - recent[0].created_at < MIN) return { limited: true, wait: Math.ceil((MIN - (now() - recent[0].created_at)) / 1000) };
+    const code = S.makeCode(); await store.run('UPDATE codes SET used = 1 WHERE email_norm = ? AND purpose = ? AND used = 0', [norm, purpose]); // older codes die, history stays for the hourly cap
+    const id = S.newId(); await store.run('INSERT INTO codes (id, email_norm, purpose, code_hash, pw_hash, name, expires_at, attempts, used, created_at, ip) VALUES (?,?,?,?,?,?,?,0,0,?,?)', [id, norm, purpose, hashCode(norm, purpose, code), pwHash, name, now() + CODE_MS, now(), ip(req)]);
+    try { await mailer.send({ to: email, subject: `Your Novrant verification code: ${code}`, text: `Your Novrant ATS Studio code is ${code}\n\nIt expires in 10 minutes. If you didn't request it, you can ignore this email.` }); }
+    catch (e) { await store.run('DELETE FROM codes WHERE id = ?', [id]); return { mailFailed: true }; }
+    return { sent: true };
+  }
+  async function checkCode(norm, purpose, code) {
+    const row = await store.get('SELECT * FROM codes WHERE email_norm = ? AND purpose = ? AND used = 0 ORDER BY created_at DESC', [norm, purpose]); if (!row || !/^\d{6}$/.test(String(code || ''))) return null;
+    const bumped = await store.run('UPDATE codes SET attempts = attempts + 1 WHERE id = ? AND used = 0 AND attempts < 5 AND expires_at > ?', [row.id, now()]); if (bumped.changes !== 1) return null;
+    if (!S.safeEq(row.code_hash, hashCode(norm, purpose, String(code)))) return null;
+    const used = await store.run('UPDATE codes SET used = 1 WHERE id = ? AND used = 0', [row.id]); return used.changes === 1 ? row : null;
+  }
+  async function upsertUser({ email, norm, name, pwHash, googleSub, req }) {
+    const existing = await store.get('SELECT * FROM users WHERE email_norm = ?', [norm]);
+    if (existing) { await store.run('UPDATE users SET pw_hash = COALESCE(?, pw_hash), google_sub = COALESCE(google_sub, ?), email_verified = 1, name = COALESCE(NULLIF(name, \'\'), ?) WHERE id = ?', [pwHash, googleSub, name || '', existing.id]); return store.get('SELECT * FROM users WHERE id = ?', [existing.id]); }
+    if ((await store.get('SELECT COUNT(*) AS n FROM users WHERE signup_ip = ? AND created_at > ?', [ip(req), now() - DAY])).n >= 5) return { limited: true };
+    const id = S.newId(); await store.run('INSERT INTO users (id, email, email_norm, name, pw_hash, google_sub, email_verified, created_at, signup_ip) VALUES (?,?,?,?,?,?,1,?,?)', [id, email, norm, name || '', pwHash, googleSub, now(), ip(req)]);
+    return store.get('SELECT * FROM users WHERE id = ?', [id]);
+  }
+  async function reserveTrial(uid) { const r = await store.run("UPDATE users SET trial_state = 'reserved', trial_reserved_at = ? WHERE id = ? AND paid_at IS NULL AND (trial_state = 'unused' OR (trial_state = 'reserved' AND trial_reserved_at < ?))", [now(), uid, now() - 15 * MIN]); return r.changes === 1; }
+
+  async function handle(req, res) {
+    const u = new URL(req.url, 'http://x'); const p = u.pathname; const method = req.method; const client = ip(req);
+    if (method === 'GET' && p === '/healthz') { res.writeHead(200, headers({ 'content-type': 'text/plain' })); return res.end('ok'); }
+    if (p.startsWith('/api/')) {
+      if (!limiter.hit('api:' + client, 240, MIN)) return fail(res, 429, 'Too many requests. Slow down.');
+      if (method === 'POST' && p === '/api/stripe/webhook') return webhook(req, res);
+      if (method === 'POST' && !originOk(req)) return fail(res, 403, 'Bad origin.');
+      const route = p.slice(5);
+      if (method === 'GET' && route === 'config') return send(res, 200, { googleClientId: env.GOOGLE_CLIENT_ID || '', emailSignup: !!(mailer.configured || !prod), priceUsd: priceCents / 100, serverKey: !!env.ANTHROPIC_API_KEY, paymentsEnabled: !!env.STRIPE_SECRET_KEY });
+      if (method === 'GET' && route === 'me') { const user = await sessionUser(req); return send(res, 200, { user: publicUser(user) }); }
+      if (method === 'POST' && route.startsWith('auth/')) return auth(route.slice(5), req, res, client);
+      const user = await sessionUser(req); if (!user) return fail(res, 401, 'Please sign in.');
+      if (method === 'POST' && route === 'billing/checkout') return checkout(user, res);
+      if (method === 'GET' && route === 'progress') { const id = u.searchParams.get('id') || ''; if (!/^[a-z0-9]{8,40}$/.test(id)) return fail(res, 400, 'Bad id.'); res.writeHead(200, headers({ 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' })); const key = `${user.id}:${id}`; channels.set(key, res); req.on('close', () => channels.delete(key)); return res.write(': ok\n\n'); }
+      if (method === 'GET' && route === 'file') return download(user, u, res);
+      if (method === 'POST') {
+        if (route === 'analyze') return analyze(user, req, res);
+        if (!limiter.hit('light:' + user.id, 60, MIN)) return fail(res, 429, 'Too many requests.');
+        const a = await readJson(req, route === 'peek' ? 12 * 1024 * 1024 : 256 * 1024);
+        if (route === 'companies') return send(res, 200, svc.companies());
+        if (route === 'detect') return send(res, 200, svc.detect({ company: String(a.company || '').slice(0, 120), applyUrl: String(a.applyUrl || '').slice(0, 500), forceAts: a.forceAts }));
+        if (route === 'jdPreview') return send(res, 200, svc.jdPreview({ jd: String(a.jd || '').slice(0, 30000), role: String(a.role || '').slice(0, 120) }));
+        if (route === 'peek') { if (!limiter.hit('peek:' + user.id, 20, HOUR)) return fail(res, 429, 'Too many previews this hour.'); return send(res, 200, await svc.peek(a)); }
+      }
+      return fail(res, 404, 'Not found.');
     }
-    let p = u.pathname === '/' ? '/index.html' : u.pathname; const f = path.normalize(path.join(ROOT, p)); if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
-    if (!fs.existsSync(f)) { res.writeHead(404); return res.end('not found'); } res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
-  } catch (e) { send(res, 500, { error: String(e.message || e).replace(/sk-ant-[A-Za-z0-9_-]+/g, '***') }); }
-});
-const port = Number(process.env.PORT || 4173); const host = process.env.HOST || '127.0.0.1'; server.listen(port, host, () => console.log(`Novrant ATS Studio (web mode) http://${host}:${port}`));
-module.exports = server;
+    if (method !== 'GET' && method !== 'HEAD') { res.writeHead(405, headers()); return res.end(); }
+    const rel = u.pathname === '/' ? '/index.html' : u.pathname; const f = path.normalize(path.join(ROOT, rel));
+    if (!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { res.writeHead(404, headers({ 'content-type': 'text/plain' })); return res.end('not found'); }
+    res.writeHead(200, headers({ 'content-type': MIME[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-cache' })); fs.createReadStream(f).pipe(res);
+  }
+
+  async function auth(action, req, res, client) {
+    if (!limiter.hit('auth:' + client, 30, 10 * MIN)) return fail(res, 429, 'Too many attempts. Try again in a few minutes.');
+    if (action === 'logout') { const tok = S.parseCookies(req.headers.cookie)[COOKIE]; if (tok) await store.run('DELETE FROM sessions WHERE id_hash = ?', [S.sha256(tok)]); return send(res, 200, { ok: true }, clearCookie()); }
+    const a = await readJson(req);
+    if (action === 'google') {
+      let g; try { g = await googleVerify(String(a.credential || '')); } catch { return fail(res, 401, 'Google sign-in failed. Please try again.'); }
+      const norm = S.normalizeEmail(g.email); if (!norm) return fail(res, 401, 'Google sign-in failed.');
+      const bySub = await store.get('SELECT * FROM users WHERE google_sub = ?', [g.sub]); let user = bySub;
+      if (!user) { user = await upsertUser({ email: g.email, norm, name: g.name, pwHash: null, googleSub: g.sub, req }); if (user.limited) return fail(res, 429, 'Too many new accounts from this network today.'); }
+      return send(res, 200, { user: publicUser(user) }, await startSession(req, res, user));
+    }
+    const email = S.cleanEmail(a.email), norm = S.normalizeEmail(a.email); if (!norm) return fail(res, 400, 'Enter a valid email address.');
+    if (action === 'signup' || action === 'forgot') {
+      if (!mailer.configured && prod) return fail(res, 503, 'Email sign-up is not available right now. Please use Google.');
+      if (!limiter.hit('mail:' + client, 10, HOUR)) return fail(res, 429, 'Too many codes requested. Try again later.');
+      if (action === 'signup') {
+        const problem = S.passwordProblem(a.password); if (problem) return fail(res, 400, problem);
+        const r = await issueCode(norm, email, 'signup', req, { pwHash: await S.hashPassword(a.password), name: String(a.name || '').trim().slice(0, 100) });
+        if (r.limited) return fail(res, 429, `Please wait ${r.wait}s before requesting another code.`); if (r.mailFailed) return fail(res, 503, "We couldn't send the email. Please try again.");
+        return send(res, 200, { ok: true });
+      }
+      const exists = await store.get('SELECT id FROM users WHERE email_norm = ?', [norm]);
+      if (exists) issueCode(norm, email, 'reset', req).catch(() => {});
+      return send(res, 200, { ok: true });
+    }
+    if (action === 'verify') {
+      if (!limiter.hit('verify:' + norm, 10, 15 * MIN)) return fail(res, 429, 'Too many attempts. Request a new code.');
+      const row = await checkCode(norm, 'signup', a.code); if (!row) return fail(res, 400, 'That code is invalid or has expired.');
+      const user = await upsertUser({ email, norm, name: row.name, pwHash: row.pw_hash, googleSub: null, req }); if (user.limited) return fail(res, 429, 'Too many new accounts from this network today.');
+      return send(res, 200, { user: publicUser(user) }, await startSession(req, res, user));
+    }
+    if (action === 'reset') {
+      if (!limiter.hit('verify:' + norm, 10, 15 * MIN)) return fail(res, 429, 'Too many attempts. Request a new code.');
+      const problem = S.passwordProblem(a.password); if (problem) return fail(res, 400, problem);
+      const row = await checkCode(norm, 'reset', a.code); if (!row) return fail(res, 400, 'That code is invalid or has expired.');
+      const user = await store.get('SELECT * FROM users WHERE email_norm = ?', [norm]); if (!user) return fail(res, 400, 'That code is invalid or has expired.');
+      await store.run('UPDATE users SET pw_hash = ?, failed_logins = 0, locked_until = 0 WHERE id = ?', [await S.hashPassword(a.password), user.id]); await store.run('DELETE FROM sessions WHERE user_id = ?', [user.id]);
+      return send(res, 200, { ok: true });
+    }
+    if (action === 'login') {
+      if (!limiter.hit('login:' + client + ':' + norm, 10, 15 * MIN)) return fail(res, 429, 'Too many attempts. Try again in a few minutes.');
+      const user = await store.get('SELECT * FROM users WHERE email_norm = ?', [norm]); const locked = user && user.locked_until > now();
+      const ok = await S.verifyPassword(String(a.password || '').slice(0, 128), user && user.pw_hash);
+      if (!user || locked || !ok) {
+        if (user && !locked) { const n = user.failed_logins + 1; await store.run('UPDATE users SET failed_logins = ?, locked_until = ? WHERE id = ?', [n >= 5 ? 0 : n, n >= 5 ? now() + 15 * MIN : 0, user.id]); }
+        return fail(res, 401, locked ? 'Too many attempts. Try again in 15 minutes.' : 'Incorrect email or password.');
+      }
+      await store.run('UPDATE users SET failed_logins = 0, locked_until = 0 WHERE id = ?', [user.id]); return send(res, 200, { user: publicUser(user) }, await startSession(req, res, user));
+    }
+    return fail(res, 404, 'Not found.');
+  }
+
+  async function checkout(user, res) {
+    if (user.paid_at) return fail(res, 409, 'You already have full access.'); if (!env.STRIPE_SECRET_KEY) return fail(res, 503, 'Payments are not available yet.');
+    if (!limiter.hit('checkout:' + user.id, 10, HOUR)) return fail(res, 429, 'Too many attempts.');
+    try { const r = await stripe.createCheckout({ secret: env.STRIPE_SECRET_KEY, user, publicUrl: publicUrl || 'http://localhost', priceId: env.STRIPE_PRICE_ID, amountCents: priceCents, fetchImpl: stripeFetch }); return send(res, 200, { url: r.url }); }
+    catch { return fail(res, 502, "We couldn't start checkout. Please try again."); }
+  }
+  async function webhook(req, res) {
+    let raw; try { raw = (await readBody(req, 1024 * 1024)).toString('utf8'); } catch { return fail(res, 413, 'Too large.'); }
+    const ev = stripe.verifyWebhook(raw, req.headers['stripe-signature'], env.STRIPE_WEBHOOK_SECRET, { now }); if (!ev || !ev.id) return fail(res, 400, 'Invalid signature.');
+    try { await store.run('INSERT INTO stripe_events (id, type, created_at) VALUES (?,?,?)', [ev.id, ev.type, now()]); } catch { return send(res, 200, { ok: true, duplicate: true }); }
+    try {
+      const o = (ev.data && ev.data.object) || {};
+      if (ev.type === 'checkout.session.completed' || ev.type === 'checkout.session.async_payment_succeeded') {
+        const uid = o.client_reference_id || (o.metadata && o.metadata.user_id);
+        if (o.payment_status === 'paid' && uid && o.currency === 'usd' && Number(o.amount_total) >= priceCents) await store.run('UPDATE users SET paid_at = ?, stripe_payment_intent = ? WHERE id = ? AND paid_at IS NULL', [now(), o.payment_intent || null, uid]);
+      } else if ((ev.type === 'charge.refunded' && o.refunded === true) || ev.type === 'charge.dispute.created') {
+        if (o.payment_intent) await store.run('UPDATE users SET paid_at = NULL WHERE stripe_payment_intent = ?', [o.payment_intent]);
+      }
+    } catch { await store.run('DELETE FROM stripe_events WHERE id = ?', [ev.id]).catch(() => {}); return fail(res, 500, 'Retry.'); }
+    return send(res, 200, { ok: true });
+  }
+
+  async function analyze(user, req, res) {
+    if (!limiter.hit('analyze:' + user.id, 6, HOUR)) return fail(res, 429, 'Too many analyses this hour.');
+    let a; try { a = await readJson(req, 12 * 1024 * 1024); } catch (e) { return fail(res, e.status || 400, e.status === 413 ? 'File too large.' : 'Bad request.'); }
+    const str = (v, n) => String(v == null ? '' : v).slice(0, n); const company = str(a.company, 120).trim(), role = str(a.role, 120).trim(), jd = str(a.jd, 30000);
+    if (!company || !role || jd.trim().length < 80) return fail(res, 400, 'Company, role and a full job description are required.');
+    const fresh = await store.get('SELECT * FROM users WHERE id = ?', [user.id]); let mode;
+    if (userActive.has(user.id)) return fail(res, 429, 'You already have an analysis running.'); if (active >= maxConcurrent) return fail(res, 503, 'We are busy right now. Please try again in a minute.');
+    if (fresh.paid_at) { const n = (await store.get("SELECT COUNT(*) AS n FROM runs WHERE user_id = ? AND created_at > ? AND status <> 'failed'", [user.id, now() - DAY])).n; if (n >= paidDailyCap) return fail(res, 429, `Daily limit of ${paidDailyCap} analyses reached. Come back tomorrow.`); mode = 'paid'; }
+    else { if (!(await reserveTrial(user.id))) return send(res, 402, { error: 'Your free analysis has been used. Unlock full access to continue.', paymentRequired: true, priceUsd: priceCents / 100 }); mode = 'trial'; }
+    const runId = S.newId(); await store.run('INSERT INTO runs (id, user_id, mode, created_at, status) VALUES (?,?,?,?,?)', [runId, user.id, mode, now(), 'running']);
+    active++; userActive.add(user.id); const progressKey = `${user.id}:${String(a.progressId || '')}`;
+    const refund = async () => { if (mode === 'trial') await store.run("UPDATE users SET trial_state = 'unused' WHERE id = ? AND trial_state = 'reserved'", [user.id]); await store.run("UPDATE runs SET status = 'failed' WHERE id = ?", [runId]); };
+    try {
+      const userOut = path.join(OUT, user.id); fs.mkdirSync(userOut, { recursive: true });
+      const r = await runAnalysis({ fileName: str(a.fileName, 200), fileB64: a.fileB64, company, role, jd, applyUrl: str(a.applyUrl, 500) || undefined, forceAts: a.forceAts ? str(a.forceAts, 40) : undefined,
+        apiKey: env.ANTHROPIC_API_KEY || (typeof a.apiKey === 'string' ? a.apiKey.slice(0, 300) : undefined), model: undefined,
+        facts: { linkedin: str(a.facts && a.facts.linkedin, 300), locationLine: str(a.facts && a.facts.locationLine, 200), workRights: str(a.facts && a.facts.workRights, 200) },
+        positioning: { keepProjects: Math.min(4, Math.max(1, Number(a.positioning && a.positioning.keepProjects) || 3)), founderAsExperience: !!(a.positioning && a.positioning.founderAsExperience) },
+        confirmedFacts: Array.isArray(a.confirmedFacts) ? a.confirmedFacts.slice(0, 30).map((c) => ({ question: str(c.question, 300), bullet: str(c.bullet, 500), answer: str(c.answer, 300) })) : undefined },
+        userOut, (s) => { const c = channels.get(progressKey); if (c) c.write(`data: ${JSON.stringify(s)}\n\n`); });
+      if (r.fatal) { await refund(); return send(res, 200, r); }
+      if (mode === 'trial') await store.run("UPDATE users SET trial_state = 'used', trial_used_at = ? WHERE id = ? AND paid_at IS NULL", [now(), user.id]);
+      await store.run("UPDATE runs SET status = 'done' WHERE id = ?", [runId]);
+      const rel = (f) => f && path.relative(userOut, f).split(path.sep).join('/');
+      r.files = Object.fromEntries(Object.entries(r.files || {}).map(([k, v]) => [k, rel(v)])); r.outDir = '';
+      const after = await store.get('SELECT * FROM users WHERE id = ?', [user.id]); r.account = publicUser(after);
+      return send(res, 200, r);
+    } catch (e) { await refund(); return fail(res, 500, 'The analysis failed on our side. Your free analysis was not used. Please try again.'); }
+    finally { active--; userActive.delete(user.id); }
+  }
+  function download(user, u, res) {
+    const rel = String(u.searchParams.get('p') || ''); const base = path.join(OUT, user.id); const f = path.resolve(base, rel);
+    if (!rel || rel.includes('\0') || !f.startsWith(base + path.sep) || !DL_EXT.has(path.extname(f).toLowerCase()) || !fs.existsSync(f)) return fail(res, 404, 'Not found.');
+    res.writeHead(200, headers({ 'content-type': MIME[path.extname(f)], 'content-disposition': `attachment; filename="${path.basename(f).replace(/[^A-Za-z0-9._-]/g, '_')}"`, 'cache-control': 'private, no-store' })); fs.createReadStream(f).pipe(res);
+  }
+  function sweep() { const cut = now() - Number(env.OUTPUT_RETENTION_HOURS || 24) * HOUR; try { for (const d of fs.readdirSync(OUT)) { const ud = path.join(OUT, d); for (const r of fs.readdirSync(ud)) { const rp = path.join(ud, r); if (fs.statSync(rp).mtimeMs < cut) fs.rmSync(rp, { recursive: true, force: true }); } } } catch {} store.run('DELETE FROM sessions WHERE expires_at < ?', [now()]).catch(() => {}); store.run('DELETE FROM codes WHERE expires_at < ?', [now() - DAY]).catch(() => {}); }
+  const sweeper = setInterval(sweep, HOUR); sweeper.unref();
+
+  const server = http.createServer((req, res) => { handle(req, res).catch((e) => { if (res.headersSent) return res.end(); const st = e && e.status; fail(res, st || 500, st === 413 ? 'Request too large.' : st === 415 ? 'Unsupported content type.' : st === 400 ? 'Bad request.' : 'Something went wrong.'); }); });
+  return { server, store, close: async () => { clearInterval(sweeper); limiter.stop(); await new Promise((r) => server.close(r)); await store.close(); }, sweep };
+}
+module.exports = { createApp };
+if (require.main === module) {
+  createApp().then((app) => { const port = Number(process.env.PORT || 4173); const host = process.env.HOST || '127.0.0.1'; app.server.listen(port, host, () => console.log(`Novrant ATS Studio http://${host}:${port}`)); }).catch((e) => { console.error('Startup error:', e.message); process.exit(1); });
+}

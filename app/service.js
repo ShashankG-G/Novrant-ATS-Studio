@@ -6,7 +6,18 @@ const { resolveATS } = require('../engine/detect'); const COMPANIES = require('.
 const { idealText, fidelity } = require('../engine/sim'); const { parseResume, totalYears } = require('../engine/parse'); const { makeReport } = require('../engine/report'); const { analyzeJD } = require('../engine/jd');
 
 const safeName = (n) => (n || 'resume').replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 80);
-function stage(a) { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'novrant-in-')); const ext = (path.extname(a.fileName || '').toLowerCase() || '.pdf'); if (!['.pdf', '.docx', '.txt'].includes(ext)) throw new Error('Please upload a PDF, DOCX or TXT resume.'); const f = path.join(d, 'resume' + ext); fs.writeFileSync(f, Buffer.from(a.fileB64, 'base64')); return f; }
+function stage(a) {
+  const ext = (path.extname(String(a.fileName || '')).toLowerCase() || '.pdf');
+  if (!['.pdf', '.docx', '.txt'].includes(ext)) throw new Error('Please upload a PDF, DOCX or TXT resume.');
+  if (typeof a.fileB64 !== 'string' || !a.fileB64) throw new Error('No file received.');
+  const buf = Buffer.from(a.fileB64, 'base64');
+  if (!buf.length || buf.length > 8 * 1024 * 1024) throw new Error('The resume must be between 1 byte and 8 MB.');
+  const head = buf.subarray(0, 4).toString('latin1');
+  if (ext === '.pdf' && !buf.subarray(0, 1024).toString('latin1').includes('%PDF-')) throw new Error('That file is not a valid PDF.');
+  if (ext === '.docx' && !head.startsWith('PK')) throw new Error('That file is not a valid DOCX.');
+  if (ext === '.txt' && buf.includes(0)) throw new Error('That file is not a text file.');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'novrant-in-')); const f = path.join(d, 'resume' + ext); fs.writeFileSync(f, buf); return f;
+}
 const companies = () => ({ names: COMPANIES.map((c) => c.name), ats: Object.values(PROFILES).map((p) => ({ id: p.id, name: p.name })) });
 function detect({ company, applyUrl }) { const r = resolveATS({ company, applyUrl }); return { id: r.ats, name: r.profile.name, confidence: r.confidence, via: r.via, evidence: r.evidence, ranking: r.profile.ranking, prefers: r.profile.prefers }; }
 async function peek(a) {

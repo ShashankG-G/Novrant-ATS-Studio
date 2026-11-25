@@ -1,5 +1,8 @@
 node_modules
 dist
 reports/live
+reports/live-*.json
+reports/live-run.log
+reports/ui
 .env
 *.log
