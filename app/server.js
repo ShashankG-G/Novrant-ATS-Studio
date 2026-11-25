@@ -102,7 +102,7 @@ async function createApp(opts = {}) {
       return fail(res, 404, 'Not found.');
     }
     if (method !== 'GET' && method !== 'HEAD') { res.writeHead(405, headers()); return res.end(); }
-    const rel = u.pathname === '/' ? '/index.html' : u.pathname; const f = path.normalize(path.join(ROOT, rel));
+    const rel = u.pathname === '/' ? '/index.html' : (u.pathname === '/privacy' || u.pathname === '/terms') ? u.pathname + '.html' : u.pathname; const f = path.normalize(path.join(ROOT, rel));
     if (!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { res.writeHead(404, headers({ 'content-type': 'text/plain' })); return res.end('not found'); }
     res.writeHead(200, headers({ 'content-type': MIME[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-cache' })); fs.createReadStream(f).pipe(res);
   }
