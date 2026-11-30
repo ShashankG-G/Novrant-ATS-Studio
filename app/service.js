@@ -3,6 +3,7 @@
 const fs = require('fs'); const path = require('path'); const os = require('os');
 const { analyze } = require('../engine/pipeline'); const { extractFile } = require('../engine/extract');
 const { resolveATS } = require('../engine/detect'); const COMPANIES = require('../engine/data/companies'); const PROFILES = require('../engine/data/ats-profiles');
+const TPL = require('../engine/templates'); const COUNTRY = require('../engine/countries'); const renderLib = require('../engine/render'); const photoLib = require('../engine/photo');
 const { idealText, fidelity } = require('../engine/sim'); const { parseResume, totalYears } = require('../engine/parse'); const { makeReport } = require('../engine/report'); const { analyzeJD } = require('../engine/jd');
 
 const safeName = (n) => (n || 'resume').replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 80);
@@ -29,10 +30,22 @@ async function peek(a) {
 async function run(a, outRoot, onProgress) {
   const f = stage(a); const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19); const outDir = path.join(outRoot, `${stamp}_${safeName(a.company || 'target')}`);
   try {
-    const r = await analyze({ file: f, company: a.company, applyUrl: a.applyUrl || undefined, role: a.role, jd: a.jd, apiKey: a.apiKey || undefined, claudeModel: a.model || undefined, outDir, onProgress, facts: a.facts, positioning: a.positioning, confirmedFacts: a.confirmedFacts });
+    const r = await analyze({ file: f, company: a.company, applyUrl: a.applyUrl || undefined, role: a.role, jd: a.jd, apiKey: a.apiKey || undefined, claudeModel: a.model || undefined, outDir, onProgress, facts: a.facts, positioning: a.positioning, confirmedFacts: a.confirmedFacts, template: a.template, country: a.country, photoB64: a.photoB64, personal: a.personal });
+    if (r.model) { try { const m = JSON.parse(JSON.stringify(r.model, (k, v) => (k === 'raw' ? undefined : v))); fs.mkdirSync(outDir, { recursive: true }); fs.writeFileSync(path.join(outDir, 'model.json'), JSON.stringify({ model: m, company: a.company || '' })); } catch {} }
     const report = makeReport(r, { company: a.company, role: a.role }); if (!r.fatal) { const rp = path.join(outDir, 'Novrant_Report.md'); fs.mkdirSync(outDir, { recursive: true }); fs.writeFileSync(rp, report); r.files = { ...r.files, report: rp }; }
     r.reportText = report; r.outDir = outDir; return JSON.parse(JSON.stringify(r, (k, v) => (k === 'apiKey' ? undefined : v)));
   } finally { try { fs.rmSync(path.dirname(f), { recursive: true, force: true }); } catch {} }
 }
 function jdPreview({ jd, role }) { const j = analyzeJD(jd || '', { role }); return { skills: j.skills.filter((s) => !s.soft).slice(0, 24).map((s) => ({ name: s.canonical, required: s.required })), years: j.yearsRequired, degree: j.degreeReq, seniority: j.seniority, knockouts: j.knockouts }; }
-module.exports = { companies, detect, peek, run, jdPreview };
+/** Re-render an already analysed resume in another template/country: no AI calls, no analysis quota. */
+async function render(a, runDir) {
+  const f = path.join(runDir, 'model.json'); if (!fs.existsSync(f)) throw new Error('That analysis is no longer available. Please run it again.');
+  const { model, company } = JSON.parse(fs.readFileSync(f, 'utf8'));
+  const opts = { template: a.template, country: a.country, personal: a.personal || {}, detail: true };
+  if (a.photoB64) { const pr = photoLib.parsePhoto(a.photoB64); if (!pr.ok) throw new Error(pr.error); opts.photo = pr.photo; }
+  const tag = `${opts.template || TPL.DEFAULT_ID}${opts.country && opts.country !== 'standard' ? '_' + opts.country : ''}`;
+  const base = `${(model.name || 'resume').replace(/[^A-Za-z0-9]+/g, '_')}_${(company || 'target').replace(/[^A-Za-z0-9]+/g, '_')}`.slice(0, 50) + '__' + tag;
+  const r = await renderLib.writeAll(model, runDir, base, opts); return { files: r.files, format: r.format };
+}
+const catalog = () => ({ templates: TPL.catalog(), countries: COUNTRY.catalog(), freeTemplateIds: TPL.FREE_IDS, defaultTemplate: TPL.DEFAULT_ID });
+module.exports = { companies, detect, peek, run, jdPreview, render, catalog };

@@ -13,6 +13,7 @@ const guard = require('./integrity');
 const claude = require('./claude');
 const { redFlags } = require('./redflags');
 const { sectionMatrix, checklist } = require('./atsbot');
+const photoLib = require('./photo'); const TPL = require('./templates'); const COUNTRY = require('./countries'); const render = require('./render');
 
 const rnd1 = (x) => Math.round(x * 10) / 10;
 function overall(match, fid) { return rnd1(match * (0.5 + 0.5 * fid / 100)); }
@@ -109,8 +110,13 @@ async function analyze(opts) {
 
   const outDir = opts.outDir || path.join(process.cwd(), 'novrant-output');
   const base = ((parsed.name || 'resume').replace(/[^A-Za-z0-9]+/g, '_') + '_' + (opts.company || 'target').replace(/[^A-Za-z0-9]+/g, '_')).slice(0, 60);
-  const files = await R.writeAll(model, outDir, base);
-  out.files = files;
+  // ---- format: template + country (+ optional photo and personal details the user typed; never sent to the AI)
+  const fmtOpts = { template: opts.template || TPL.DEFAULT_ID, country: opts.country || 'standard', personal: opts.personal || {}, detail: true };
+  if (!TPL.getTemplate(fmtOpts.template)) throw new Error('Unknown template: ' + fmtOpts.template);
+  if (!COUNTRY.get(fmtOpts.country)) throw new Error('Unknown country: ' + fmtOpts.country);
+  if (opts.photoB64) { const pr = photoLib.parsePhoto(opts.photoB64); if (pr.ok) fmtOpts.photo = pr.photo; else out.warnings.push('Photo skipped: ' + pr.error); }
+  const written = await R.writeAll(model, outDir, base, fmtOpts);
+  const files = written.files; out.files = files; out.format = written.format; out.warnings.push(...written.format.notes);
 
   step('Re-testing the rebuilt resume through every ATS');
   const exD = await extractFile(files.docx), exP = await extractFile(files.pdf);
@@ -121,10 +127,12 @@ async function analyze(opts) {
   const mA = matchResume(parsedD, jd, ats.profile, fidD.simText); const sA = recruiterSearches(jd, fidD.simText);
   out.after = { fidelityDocx: fidD.score, fidelityPdf: fidP.score, fidelity: primary.score, issues: [...fidD.issues, ...fidP.issues.filter((i) => !fidD.issues.some((x) => x.code === i.code))], allAts: allAfter,
     minDocx: Math.min(...allAfter.map((a) => a.docx)), minPdf: Math.min(...allAfter.map((a) => a.pdf)), match: mA, searches: sA, overall: overall(mA.score, primary.score), primaryFormat: ats.profile.prefers };
-  out.integrity = { document: guard.scanDocument(exD), stuffing: guard.stuffing(idealD), factual: guard.checkText(ideal.replace(/\s+/g, ' ') + ' ' + model0.certifications.join(' ') + ' ' + model0.languages.join(' '), idealD.replace(/\s+/g, ' ')) };
+  const userFacts = Object.values(opts.personal || {}).join(' ') + ' ' + Object.values(opts.facts || {}).join(' ');
+  const dateCorpus = written.view.sections.flatMap((x) => (x.entries || []).map((e) => e.right || '')).join(' ');
+  out.integrity = { document: guard.scanDocument(exD), stuffing: guard.stuffing(idealD), factual: guard.checkText(ideal.replace(/\s+/g, ' ') + ' ' + model0.certifications.join(' ') + ' ' + model0.languages.join(' ') + ' ' + userFacts + ' ' + dateCorpus, idealD.replace(/\s+/g, ' ')) };
   // The factual check above compares final doc to the original: any skill/number in the output but not in the input.
   out.redFlags = redFlags(parsed, jd);
-  out.atsBot = { checklist: checklist(exD, ats.profile), checklistPdf: checklist(exP, ats.profile), sections: sectionMatrix(exD), sectionsPdf: sectionMatrix(exP), originalChecklist: checklist(ex, ats.profile) };
+  out.atsBot = { checklist: checklist(exD, ats.profile, { photo: !!written.format.photo }), checklistPdf: checklist(exP, ats.profile, { photo: !!written.format.photo }), sections: sectionMatrix(exD), sectionsPdf: sectionMatrix(exP), originalChecklist: checklist(ex, ats.profile) };
   out.verdict = { before: band(out.before.overall), after: band(out.after.overall) };
 
   out.gaps = mA.gaps;

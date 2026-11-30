@@ -75,7 +75,7 @@ function parseResume(text, opts = {}) {
   sections.top.push(...sections.contact);
   const all = lines.join('\n');
   const email = (all.match(EMAIL) || [])[0] || null;
-  const phoneM = all.match(/(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,5}\)?[\s.-]?)?\d{3,5}[\s.-]?\d{4,6}/g) || [];
+  const phoneM = [...(all.match(/(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,5}\)?[\s.-]?)?\d{3,5}[\s.-]?\d{4,6}/g) || []), ...(all.match(/\+?\(?\d[\d ().-]{7,}\d/g) || []).filter((x) => !x.split(/\D+/).filter(Boolean).every((t) => /^(19|20)\d\d$/.test(t)))];
   const phone = phoneM.find((p) => p.replace(/\D/g, '').length >= 10 && !RANGE.test(p)) || null;
   const linkedin = (all.match(/linkedin\.com\/in\/[\w-]+/i) || [])[0] || null;
   const github = (all.match(/github\.com\/[\w-]+/i) || [])[0] || null;
@@ -84,7 +84,7 @@ function parseResume(text, opts = {}) {
   for (const l of sections.top.slice(0, 6)) {
     if (EMAIL.test(l) || /\d/.test(l) || /linkedin|github|http/i.test(l)) continue;
     const w = l.split(/\s+/);
-    if (w.length >= 2 && w.length <= 5 && /^[A-Za-z.'\- ]+$/.test(l)) { name = l; break; }
+    if (w.length >= 2 && w.length <= 5 && /^[\p{L}.'’\- ]+$/u.test(l)) { name = l; break; }
   }
   // experience / projects / education entries
   const exp = parseEntries(sections.experience);

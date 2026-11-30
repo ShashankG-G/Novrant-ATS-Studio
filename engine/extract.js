@@ -132,7 +132,7 @@ function mergeWrapped(items) {
   for (const it of items) {
     const prev = out[out.length - 1];
     const full = prev && prev.ok && (() => { const e = edge.get(Math.round(prev.x0 / 4)) || 0; return prev.x1 >= e - 0.18 * (e - prev.x0); })() && prev.x1 - prev.x0 > 150;
-    if (prev && full && it.ok && Math.abs(it.x0 - prev.x0) <= 14 && !/[.:;!?]\s*$/.test(prev.t) && !ALLCAPS.test(it.t.trim()) && !/^\s*[-•▪●*–·]\s/.test(it.t)) { prev.t += ' ' + it.t.trim(); prev.x1 = it.x1; }
+    if (prev && full && it.ok && Math.abs(it.x0 - prev.x0) <= 14 && (prev.h === undefined || it.h === undefined || Math.abs(prev.h - it.h) < 1.2) && !/[.:;!?]\s*$/.test(prev.t) && !ALLCAPS.test(it.t.trim()) && !/^\s*[-•▪●*–·]\s/.test(it.t)) { prev.t += ' ' + it.t.trim(); prev.x1 = it.x1; }
     else out.push({ ...it });
   }
   return out.map((x) => x.t);
@@ -220,15 +220,15 @@ async function extractPdf(buf) {
     for (const pg of pages) {
       const split = splitFrac ? splitFrac * pg.width : null;
       const L2 = pg.lines.filter((L) => !headerSet.has(L) && !footerSet.has(L));
-      if (mode === 'rowmajor' || !split) { out.push(...mergeWrapped(L2.map((L) => ({ t: lineText(L).replace(/  +/g, '  '), x0: L.x0, x1: L.x1, ok: L.segs.length === 1 })))); continue; }
+      if (mode === 'rowmajor' || !split) { out.push(...mergeWrapped(L2.map((L) => ({ t: lineText(L).replace(/  +/g, '  '), x0: L.x0, x1: L.x1, ok: L.segs.length === 1, h: L.h })))); continue; }
       let left = [], right = [];
       const flush = () => { out.push(...mergeWrapped(left), ...mergeWrapped(right)); left = []; right = []; };
       for (const L of L2) {
         const fullWidth = L.segs.length === 1 && L.x0 < split - 6 && L.x1 > split + 24;
         if (fullWidth) { flush(); out.push(lineText(L)); continue; }
         const lSegs = L.segs.filter((s) => s.x0 < split - 6), rSegs = L.segs.filter((s) => s.x0 >= split - 6);
-        if (lSegs.length) left.push({ t: lSegs.map((s) => s.text).join('  '), x0: lSegs[0].x0, x1: lSegs[lSegs.length - 1].x1, ok: lSegs.length === 1 });
-        if (rSegs.length) right.push({ t: rSegs.map((s) => s.text).join('  '), x0: rSegs[0].x0, x1: rSegs[rSegs.length - 1].x1, ok: rSegs.length === 1 });
+        if (lSegs.length) left.push({ t: lSegs.map((s) => s.text).join('  '), x0: lSegs[0].x0, x1: lSegs[lSegs.length - 1].x1, ok: lSegs.length === 1, h: L.h });
+        if (rSegs.length) right.push({ t: rSegs.map((s) => s.text).join('  '), x0: rSegs[0].x0, x1: rSegs[rSegs.length - 1].x1, ok: rSegs.length === 1, h: L.h });
       }
       flush();
     }

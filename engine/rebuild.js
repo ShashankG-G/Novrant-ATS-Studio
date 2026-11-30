@@ -1,8 +1,4 @@
 'use strict';
-const fs = require('fs');
-const path = require('path');
-const { Document, Packer, Paragraph, TextRun, TabStopType, AlignmentType, LevelFormat, BorderStyle } = require('docx');
-const PDFDocument = require('pdfkit');
 const { parseResume, headingOf } = require('./parse');
 const { countSkill, countTerm, SKILLS, norm } = require('./util');
 const { EMAIL } = require('./extract');
@@ -77,68 +73,10 @@ function tailorDeterministic(model, jd, profile, fullText) {
   return { model: m, changes };
 }
 
-/* ------------------------------------------------------------- writers */
-const FONT = 'Calibri';
-function toDocx(m) {
-  const P = (children, opts = {}) => new Paragraph({ children, spacing: { after: 40 }, ...opts });
-  const T = (text, o = {}) => new TextRun({ text, font: FONT, size: 21, ...o });
-  const H = (t) => new Paragraph({ children: [new TextRun({ text: t.toUpperCase(), bold: true, font: FONT, size: 22 })], spacing: { before: 160, after: 60 }, border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: '444444', space: 1 } } });
-  const tabbed = (left, right, bold = true) => new Paragraph({ tabStops: [{ type: TabStopType.RIGHT, position: 10300 }], spacing: { before: 80, after: 20 }, children: [new TextRun({ text: left, bold, font: FONT, size: 21 }), ...(right ? [new TextRun({ text: '\t' + right, font: FONT, size: 21 })] : [])] });
-  const B = (t) => new Paragraph({ children: [T(t)], numbering: { reference: 'b', level: 0 }, spacing: { after: 20 } });
-  const c = [];
-  c.push(new Paragraph({ children: [new TextRun({ text: m.name, bold: true, font: FONT, size: 36 })], spacing: { after: 40 } }));
-  if (m.headline) c.push(P([T(m.headline, { bold: true })]));
-  if (m.contact) c.push(P([T(m.contact)]));
-  if (m.summary) { c.push(H('Summary')); c.push(P([T(m.summary)])); }
-  if (m.skills.length) { c.push(H('Skills')); for (const g of m.skills) c.push(P([T(g.label + ': ', { bold: true }), T(g.items.join(', '))])); }
-  if (m.experience.length) { c.push(H('Experience')); for (const e of m.experience) { c.push(tabbed(`${e.title || e.header} | ${e.company || ''}`.replace(/ \| $/, ''), e.dates)); for (const b of e.bullets) c.push(B(b)); } }
-  if (m.projects.length) { c.push(H('Projects')); for (const e of m.projects) { c.push(tabbed(e.title + (e.sub ? ' | ' + e.sub : ''), e.dates)); for (const b of e.bullets) c.push(B(b)); } }
-  if (m.education.length) { c.push(H('Education')); for (const e of m.education) c.push(tabbed(e.line + (e.sub ? ' | ' + e.sub : ''), e.dates, false)); }
-  if (m.certifications.length) { c.push(H('Certifications')); for (const x of m.certifications) c.push(B(x)); }
-  if (m.languages.length) { c.push(H('Languages')); c.push(P([T(m.languages.join(', '))])); }
-  return new Document({ creator: m.name, title: `${m.name} – Resume`, numbering: { config: [{ reference: 'b', levels: [{ level: 0, format: LevelFormat.BULLET, text: '•', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360, hanging: 220 } } } }] }] },
-    sections: [{ properties: { page: { margin: { top: 720, bottom: 720, left: 760, right: 760 } } }, children: c }] });
-}
-function toPdf(m, file) {
-  return new Promise((res, rej) => {
-    const doc = new PDFDocument({ size: 'A4', margins: { top: 40, bottom: 40, left: 46, right: 46 }, info: { Title: `${m.name} – Resume`, Author: m.name } });
-    const s = fs.createWriteStream(file); doc.pipe(s); s.on('finish', res); s.on('error', rej);
-    const W = doc.page.width - 92;
-    const H = (t) => { doc.moveDown(0.5); doc.font('Helvetica-Bold').fontSize(10.5).text(t.toUpperCase(), { width: W }); const y = doc.y; doc.moveTo(46, y).lineTo(46 + W, y).lineWidth(0.6).stroke('#444'); doc.moveDown(0.25); };
-    const row = (l, r, bold = true) => { doc.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(10); const y = doc.y; if (r) { const rw = doc.widthOfString(r); doc.text(l, 46, y, { width: W - rw - 8, continued: false }); const y2 = doc.y; doc.font('Helvetica').text(r, 46 + W - rw, y, { width: rw + 2, lineBreak: false }); doc.y = y2; } else doc.text(l, 46, y, { width: W }); };
-    const bullet = (t) => { doc.font('Helvetica').fontSize(9.8).text('•  ' + t, 54, doc.y, { width: W - 8, indent: 0, lineGap: 1 }); };
-    doc.font('Helvetica-Bold').fontSize(18).text(m.name, 46, 40, { width: W });
-    if (m.headline) doc.font('Helvetica-Bold').fontSize(10).text(m.headline, 46, doc.y, { width: W });
-    if (m.contact) doc.font('Helvetica').fontSize(9.5).text(m.contact, 46, doc.y, { width: W });
-    if (m.summary) { H('Summary'); doc.font('Helvetica').fontSize(9.8).text(m.summary, 46, doc.y, { width: W, lineGap: 1 }); }
-    if (m.skills.length) { H('Skills'); for (const g of m.skills) { doc.font('Helvetica-Bold').fontSize(9.8).text(g.label + ': ', 46, doc.y, { width: W, continued: true }).font('Helvetica').text(g.items.join(', ')); } }
-    if (m.experience.length) { H('Experience'); for (const e of m.experience) { doc.moveDown(0.2); row(`${e.title || e.header} | ${e.company || ''}`.replace(/ \| $/, ''), e.dates); for (const b of e.bullets) bullet(b); } }
-    if (m.projects.length) { H('Projects'); for (const e of m.projects) { doc.moveDown(0.2); row(e.title + (e.sub ? ' | ' + e.sub : ''), e.dates); for (const b of e.bullets) bullet(b); } }
-    if (m.education.length) { H('Education'); for (const e of m.education) row(e.line + (e.sub ? ' | ' + e.sub : ''), e.dates, false); }
-    if (m.certifications.length) { H('Certifications'); for (const x of m.certifications) bullet(x); }
-    if (m.languages.length) { H('Languages'); doc.font('Helvetica').fontSize(9.8).text(m.languages.join(', '), 46, doc.y, { width: W }); }
-    doc.end();
-  });
-}
-function toTxt(m) {
-  const L = []; L.push(m.name); if (m.headline) L.push(m.headline); if (m.contact) L.push(m.contact);
-  const sec = (t) => { L.push('', t.toUpperCase()); };
-  if (m.summary) { sec('Summary'); L.push(m.summary); }
-  if (m.skills.length) { sec('Skills'); m.skills.forEach((g) => L.push(`${g.label}: ${g.items.join(', ')}`)); }
-  if (m.experience.length) { sec('Experience'); m.experience.forEach((e) => { L.push(`${e.title || e.header} | ${e.company || ''}  ${e.dates}`); e.bullets.forEach((b) => L.push('- ' + b)); }); }
-  if (m.projects.length) { sec('Projects'); m.projects.forEach((e) => { L.push(`${e.title}${e.sub ? ' | ' + e.sub : ''}  ${e.dates}`); e.bullets.forEach((b) => L.push('- ' + b)); }); }
-  if (m.education.length) { sec('Education'); m.education.forEach((e) => L.push(`${e.line}${e.sub ? ' | ' + e.sub : ''}  ${e.dates}`)); }
-  if (m.certifications.length) { sec('Certifications'); m.certifications.forEach((x) => L.push('- ' + x)); }
-  if (m.languages.length) { sec('Languages'); L.push(m.languages.join(', ')); }
-  return L.join('\n') + '\n';
-}
-async function writeAll(model, outDir, base) {
-  fs.mkdirSync(outDir, { recursive: true });
-  const files = { docx: path.join(outDir, base + '.docx'), pdf: path.join(outDir, base + '.pdf'), txt: path.join(outDir, base + '.txt') };
-  fs.writeFileSync(files.docx, await Packer.toBuffer(toDocx(model)));
-  await toPdf(model, files.pdf); fs.writeFileSync(files.txt, toTxt(model));
-  return files;
-}
+/* ------------------------------------------------------------- writers: see render.js (templates + country formats) */
+const render = require('./render');
+async function writeAll(model, outDir, base, opts = {}) { const r = await render.writeAll(model, outDir, base, opts); return opts.detail ? r : r.files; }
+const toTxt = (m) => render.toTxt(render.buildView(m, {}));
 module.exports = { buildModel, tailorDeterministic, writeAll, TUNING, toTxt, splitCertsLangs };
 
 /* ------------------------------------------------ positioning (opt-in, truth-preserving) */

@@ -1,6 +1,6 @@
 # Novrant ATS Studio — offline test report
 
-Generated 2026-11-25T09:18:19.242Z
+Generated 2026-11-30T09:38:44.367Z
 
 | Suite | Pass | Fail |
 |---|---|---|
@@ -10,5 +10,6 @@ Generated 2026-11-25T09:18:19.242Z
 | 04-adversarial.test.js | 19 | 0 |
 | 05-metamorphic.test.js | 9 | 0 |
 | 07-auth.test.js | 45 | 0 |
+| 08-templates.test.js | 14 | 0 |
 
-**Total: 160 passed, 0 failed.**
+**Total: 174 passed, 0 failed.**

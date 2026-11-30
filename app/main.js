@@ -27,6 +27,7 @@ app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(
 
 if (LOCAL) {
 ipcMain.handle('companies', () => svc.companies());
+ipcMain.handle('templates', () => svc.catalog());
 ipcMain.handle('detect', (_e, a) => svc.detect(a));
 ipcMain.handle('peek', (_e, a) => svc.peek(a));
 ipcMain.handle('analyze', async (e, a) => svc.run(a, outRoot(), (s) => e.sender.send('progress', s)));

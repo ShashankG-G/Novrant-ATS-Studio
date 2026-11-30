@@ -2,6 +2,7 @@
 /** Novrant ATS Studio web server: mandatory login (Google or email + code), one free analysis, then Stripe-paid access. */
 const http = require('http'); const fs = require('fs'); const path = require('path'); const os = require('os');
 const svc = require('./service'); const { createStore } = require('./auth/store'); const S = require('./auth/security');
+const TPL = require('../engine/templates'); const COUNTRY = require('../engine/countries'); const photoLib = require('../engine/photo');
 const { verifyGoogleIdToken } = require('./auth/google'); const stripe = require('./auth/stripe'); const { createMailer } = require('./auth/mail');
 
 const ROOT = path.join(__dirname, 'renderer');
@@ -90,9 +91,12 @@ async function createApp(opts = {}) {
       if (method === 'POST' && route === 'billing/checkout') return checkout(user, res);
       if (method === 'GET' && route === 'progress') { const id = u.searchParams.get('id') || ''; if (!/^[a-z0-9]{8,40}$/.test(id)) return fail(res, 400, 'Bad id.'); res.writeHead(200, headers({ 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' })); const key = `${user.id}:${id}`; channels.set(key, res); req.on('close', () => channels.delete(key)); return res.write(': ok\n\n'); }
       if (method === 'GET' && route === 'file') return download(user, u, res);
+      if (method === 'GET' && route === 'templates') return send(res, 200, { ...svc.catalog(), paid: !!(await store.get('SELECT paid_at FROM users WHERE id = ?', [user.id])).paid_at });
       if (method === 'POST') {
         if (route === 'analyze') return analyze(user, req, res);
+        if (route === 'render') return renderRoute(user, req, res);
         if (!limiter.hit('light:' + user.id, 60, MIN)) return fail(res, 429, 'Too many requests.');
+        if (['peek', 'detect', 'jdPreview'].includes(route) && !(await entitled(user))) return send(res, 402, paywallBody());
         const a = await readJson(req, route === 'peek' ? 12 * 1024 * 1024 : 256 * 1024);
         if (route === 'companies') return send(res, 200, svc.companies());
         if (route === 'detect') return send(res, 200, svc.detect({ company: String(a.company || '').slice(0, 120), applyUrl: String(a.applyUrl || '').slice(0, 500), forceAts: a.forceAts }));
@@ -181,12 +185,35 @@ async function createApp(opts = {}) {
     return send(res, 200, { ok: true });
   }
 
+  const paywallBody = (why) => ({ error: why || 'Your free analysis has been used. Unlock full access to continue.', paymentRequired: true, priceUsd: priceCents / 100 });
+  async function entitled(user) { const f = await store.get('SELECT paid_at, trial_state FROM users WHERE id = ?', [user.id]); return !!f && (!!f.paid_at || f.trial_state !== 'used'); }
+  /** Validates template / country / photo / personal details and enforces the free vs paid entitlement on the SERVER. */
+  function parseFormat(a, paid) {
+    const str = (v, n) => String(v == null ? '' : v).slice(0, n);
+    const template = str(a.template, 40) || TPL.DEFAULT_ID, country = str(a.country, 10) || 'standard';
+    if (!TPL.getTemplate(template)) return { error: 'Unknown template.', status: 400 }; if (!COUNTRY.get(country)) return { error: 'Unknown country format.', status: 400 };
+    if (!paid && !TPL.isFree(template)) return { error: 'That template is part of full access. Unlock to use all 50 templates.', status: 402, body: paywallBody('That template is part of full access. Unlock to use all 50 templates.') };
+    if (!paid && country !== 'standard') return { error: 'Country formats are part of full access.', status: 402, body: paywallBody('Country-specific formats are part of full access. Unlock to use them.') };
+    let photoB64; if (a.photo) { const pr = photoLib.parsePhoto(str(a.photo, 1100000)); if (!pr.ok) return { error: pr.error, status: 400 }; photoB64 = str(a.photo, 1100000); }
+    const personal = {}; if (a.personal && typeof a.personal === 'object') for (const k of COUNTRY.PERSONAL_KEYS) if (a.personal[k]) personal[k] = str(a.personal[k], 120);
+    return { template, country, photoB64, personal };
+  }
+  async function renderRoute(user, req, res) {
+    if (!limiter.hit('render:' + user.id, 200, HOUR)) return fail(res, 429, 'Too many template changes this hour.');
+    let a; try { a = await readJson(req, 1.6 * 1024 * 1024); } catch (e) { return fail(res, e.status || 400, 'Bad request.'); }
+    const fresh = await store.get('SELECT * FROM users WHERE id = ?', [user.id]); const fmt = parseFormat(a, !!fresh.paid_at); if (fmt.error) return send(res, fmt.status, fmt.body || { error: fmt.error });
+    const run = String(a.run || ''); if (!/^[A-Za-z0-9._-]{1,140}$/.test(run) || run.startsWith('.')) return fail(res, 400, 'Bad request.');
+    const base = path.join(OUT, user.id); const dir = path.resolve(base, run); if (!dir.startsWith(base + path.sep) || !fs.existsSync(dir)) return fail(res, 404, 'That analysis is no longer available. Please run it again.');
+    try { const r = await svc.render({ template: fmt.template, country: fmt.country, photoB64: fmt.photoB64, personal: fmt.personal }, dir); const rel = (f) => path.relative(base, f).split(path.sep).join('/'); return send(res, 200, { files: Object.fromEntries(Object.entries(r.files).map(([k, v]) => [k, rel(v)])), format: r.format }); }
+    catch (e) { return fail(res, 400, /no longer available/.test(e.message) || /photo/i.test(e.message) ? e.message : 'We could not render that template. Please try again.'); }
+  }
   async function analyze(user, req, res) {
     if (!limiter.hit('analyze:' + user.id, 6, HOUR)) return fail(res, 429, 'Too many analyses this hour.');
     let a; try { a = await readJson(req, 12 * 1024 * 1024); } catch (e) { return fail(res, e.status || 400, e.status === 413 ? 'File too large.' : 'Bad request.'); }
     const str = (v, n) => String(v == null ? '' : v).slice(0, n); const company = str(a.company, 120).trim(), role = str(a.role, 120).trim(), jd = str(a.jd, 30000);
     if (!company || !role || jd.trim().length < 80) return fail(res, 400, 'Company, role and a full job description are required.');
     const fresh = await store.get('SELECT * FROM users WHERE id = ?', [user.id]); let mode;
+    const fmt = parseFormat(a, !!fresh.paid_at); if (fmt.error) return send(res, fmt.status, fmt.body || { error: fmt.error });
     if (userActive.has(user.id)) return fail(res, 429, 'You already have an analysis running.'); if (active >= maxConcurrent) return fail(res, 503, 'We are busy right now. Please try again in a minute.');
     if (fresh.paid_at) { const n = (await store.get("SELECT COUNT(*) AS n FROM runs WHERE user_id = ? AND created_at > ? AND status <> 'failed'", [user.id, now() - DAY])).n; if (n >= paidDailyCap) return fail(res, 429, `Daily limit of ${paidDailyCap} analyses reached. Come back tomorrow.`); mode = 'paid'; }
     else { if (!(await reserveTrial(user.id))) return send(res, 402, { error: 'Your free analysis has been used. Unlock full access to continue.', paymentRequired: true, priceUsd: priceCents / 100 }); mode = 'trial'; }
@@ -199,6 +226,7 @@ async function createApp(opts = {}) {
         apiKey: env.ANTHROPIC_API_KEY || (typeof a.apiKey === 'string' ? a.apiKey.slice(0, 300) : undefined), model: undefined,
         facts: { linkedin: str(a.facts && a.facts.linkedin, 300), locationLine: str(a.facts && a.facts.locationLine, 200), workRights: str(a.facts && a.facts.workRights, 200) },
         positioning: { keepProjects: Math.min(4, Math.max(1, Number(a.positioning && a.positioning.keepProjects) || 3)), founderAsExperience: !!(a.positioning && a.positioning.founderAsExperience) },
+        template: fmt.template, country: fmt.country, photoB64: fmt.photoB64, personal: fmt.personal,
         confirmedFacts: Array.isArray(a.confirmedFacts) ? a.confirmedFacts.slice(0, 30).map((c) => ({ question: str(c.question, 300), bullet: str(c.bullet, 500), answer: str(c.answer, 300) })) : undefined },
         userOut, (s) => { const c = channels.get(progressKey); if (c) c.write(`data: ${JSON.stringify(s)}\n\n`); });
       if (r.fatal) { await refund(); return send(res, 200, r); }

@@ -20,7 +20,7 @@ function sectionMatrix(ex) {
   }
   return rows;
 }
-function checklist(ex, profile) {
+function checklist(ex, profile, opts = {}) {
   const s = ex.signals; const t = parseResume(idealText(ex)); const C = [];
   const c = (id, label, pass, detail) => C.push({ id, label, pass: !!pass, detail: detail || '' });
   c('text-layer', 'Real text layer (not an image)', s.textLayer !== false && !s.imageOnly);
@@ -28,7 +28,7 @@ function checklist(ex, profile) {
   c('no-tables', 'No layout tables', !s.tables);
   c('no-textboxes', 'No text boxes', !s.textboxes);
   c('no-header-footer', 'Nothing important in header/footer', !s.headerHasContact && !s.footerHasContact && !(ex.fileType === 'docx' && (s.headerText || s.footerText)), 'header/footer should be empty');
-  c('no-images', 'No images or graphics', !s.images);
+  c('no-images', opts.photo ? 'Only the profile photo you chose (no other images)' : 'No images or graphics', opts.photo ? s.images <= 1 : !s.images, opts.photo ? 'A photo is ignored by most ATS but can distract some; it is included because you chose it.' : '');
   c('no-icons', 'No icon glyphs / symbols', !s.icons);
   c('no-hidden', 'No hidden/white/tiny text', !(s.hidden.white.length + s.hidden.tiny.length + s.hidden.vanish.length));
   c('contact-body', 'Name, email, phone in body', !!(t.name && t.email && t.phone));
