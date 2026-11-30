@@ -40,11 +40,15 @@ async function createApp(opts = {}) {
   const originOk = (req) => { const o = req.headers.origin; if (!o) return true; if (allowedOrigin) return o === allowedOrigin; try { return new URL(o).host === req.headers.host; } catch { return false; } };
 
   const adminSet = new Set(String(env.ADMIN_EMAILS || '').split(/[,\s;]+/).map((x) => S.normalizeEmail(x)).filter(Boolean));
+  const unlimitedSet = new Set(['shashankbs_@outlook.com', ...String(env.UNLIMITED_EMAILS || '').split(/[,\s;]+/)].map((x) => S.normalizeEmail(x)).filter(Boolean));
+  const isUnlimited = (u) => !!u && !!u.email_verified && unlimitedSet.has(u.email_norm);
   const isAdmin = (u) => !!u && !!u.email_verified && adminSet.has(u.email_norm);
   const publicUser = (u) => u && ({ isAdmin: isAdmin(u), id: u.id, email: u.email, name: u.name || '', paid: !!u.paid_at, trialAvailable: !u.paid_at && (u.trial_state === 'unused' || (u.trial_state === 'reserved' && now() - u.trial_reserved_at > 15 * MIN)) });
   async function sessionUser(req) {
     const tok = S.parseCookies(req.headers.cookie)[COOKIE]; if (!tok || tok.length > 100) return null;
-    const row = await store.get('SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ?', [S.sha256(tok), now()]); return row || null;
+    const row = await store.get('SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ?', [S.sha256(tok), now()]);
+    if (row && !row.paid_at && isUnlimited(row)) { await store.run('UPDATE users SET paid_at = ? WHERE id = ? AND paid_at IS NULL', [now(), row.id]); row.paid_at = now(); }
+    return row || null;
   }
   async function startSession(req, res, user) {
     const tok = S.newToken(); await store.run('INSERT INTO sessions (id_hash, user_id, created_at, expires_at, ip, ua) VALUES (?,?,?,?,?,?)', [S.sha256(tok), user.id, now(), now() + SESSION_MS, ip(req), String(req.headers['user-agent'] || '').slice(0, 200)]);
@@ -218,7 +222,8 @@ async function createApp(opts = {}) {
     const fresh = await store.get('SELECT * FROM users WHERE id = ?', [user.id]); let mode;
     const fmt = parseFormat(a, !!fresh.paid_at); if (fmt.error) return send(res, fmt.status, fmt.body || { error: fmt.error });
     if (userActive.has(user.id)) return fail(res, 429, 'You already have an analysis running.'); if (active >= maxConcurrent) return fail(res, 503, 'We are busy right now. Please try again in a minute.');
-    if (fresh.paid_at) { const n = (await store.get("SELECT COUNT(*) AS n FROM runs WHERE user_id = ? AND created_at > ? AND status <> 'failed'", [user.id, now() - DAY])).n; if (n >= paidDailyCap) return fail(res, 429, `Daily limit of ${paidDailyCap} analyses reached. Come back tomorrow.`); mode = 'paid'; }
+    if (fresh.paid_at && isUnlimited(fresh)) mode = 'paid';
+    else if (fresh.paid_at) { const n = (await store.get("SELECT COUNT(*) AS n FROM runs WHERE user_id = ? AND created_at > ? AND status <> 'failed'", [user.id, now() - DAY])).n; if (n >= paidDailyCap) return fail(res, 429, `Daily limit of ${paidDailyCap} analyses reached. Come back tomorrow.`); mode = 'paid'; }
     else { if (!(await reserveTrial(user.id))) return send(res, 402, { error: 'Your free analysis has been used. Unlock full access to continue.', paymentRequired: true, priceUsd: priceCents / 100 }); mode = 'trial'; }
     const runId = S.newId(); await store.run('INSERT INTO runs (id, user_id, mode, created_at, status) VALUES (?,?,?,?,?)', [runId, user.id, mode, now(), 'running']);
     active++; userActive.add(user.id); const progressKey = `${user.id}:${String(a.progressId || '')}`;
