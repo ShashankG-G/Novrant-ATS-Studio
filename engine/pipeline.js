@@ -65,7 +65,7 @@ async function analyze(opts) {
   const step = (s) => opts.onProgress && opts.onProgress(s);
   const out = { warnings: [], claude: { used: false, calls: 0, inTokens: 0, outTokens: 0 } };
   step('Reading your resume');
-  const ex = await extractFile(opts.file);
+  let ex; try { ex = await extractFile(opts.file); } catch (e) { out.fatal = /unreasonable size|too many parts/.test(String(e && e.message)) ? 'That file is not a normal resume document (it unpacks to an unreasonable size).' : 'We could not read that file. Please upload a normal PDF, DOCX or TXT resume.'; return out; }
   out.file = { type: ex.fileType, signals: ex.signals };
   const ideal = idealText(ex); const parsed = parseResume(ideal);
   if (!ideal.trim()) { out.fatal = 'No readable text. This file is probably a scan/image. Export a text-based PDF or DOCX.'; return out; }

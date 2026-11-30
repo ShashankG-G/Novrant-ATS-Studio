@@ -247,7 +247,7 @@ describe('files are private to their owner', () => {
   });
   test('upload type is checked by content, not just the name; a bad upload costs no trial', async () => {
     const svc = require('../app/service'); const h = await boot({ analyzeFn: svc.run }); const c = h.client(); await h.signup(c, 'up@example.com');
-    for (const [name, b64] of [['evil.pdf', Buffer.from('hello world').toString('base64')], ['evil.docx', Buffer.from('MZ not a zip').toString('base64')], ['x.exe', DOCX], ['bin.txt', Buffer.from([65, 0, 66]).toString('base64')]]) assert.equal((await c.post('/api/analyze', { fileName: name, fileB64: b64, company: 'A', role: 'B', jd: JD })).status, 500, name);
+    for (const [name, b64] of [['evil.pdf', Buffer.from('hello world').toString('base64')], ['evil.docx', Buffer.from('MZ not a zip').toString('base64')], ['x.exe', DOCX], ['bin.txt', Buffer.from([65, 0, 66]).toString('base64')]]) assert.equal((await c.post('/api/analyze', { fileName: name, fileB64: b64, company: 'A', role: 'B', jd: JD })).status, 400, name);
     assert.equal((await c.get('/api/me')).json.user.trialAvailable, true); await h.close();
   });
   test('old outputs are deleted after the retention window', async () => {

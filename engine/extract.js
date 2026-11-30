@@ -9,6 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const JSZip = require('jszip');
+const LIMITS = { zipEntry: 20 * 1024 * 1024, zipTotal: 60 * 1024 * 1024 };
 
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 const PHONE = /(\+?\d[\d\s().-]{8,}\d)/;
@@ -51,7 +52,12 @@ function paragraphsOf(xml) {
 }
 async function extractDocx(buf) {
   const zip = await JSZip.loadAsync(buf);
-  const get = async (n) => (zip.file(n) ? zip.file(n).async('string') : '');
+  // Zip-bomb guards: entry count, declared sizes, and a hard cap while inflating (declared sizes can lie).
+  const entries = Object.values(zip.files); if (entries.length > 3000) throw new Error('That file has too many parts to be a normal document.');
+  const declared = entries.reduce((a, f) => a + ((f._data && f._data.uncompressedSize) || 0), 0); if (declared > LIMITS.zipTotal || entries.some((f) => ((f._data && f._data.uncompressedSize) || 0) > LIMITS.zipEntry)) throw new Error('That document unpacks to an unreasonable size.');
+  let inflated = 0;
+  const readCapped = (entry) => new Promise((resolve, reject) => { const chunks = []; let n = 0; const st = entry.nodeStream('nodebuffer'); st.on('data', (d) => { n += d.length; inflated += d.length; if (n > LIMITS.zipEntry || inflated > LIMITS.zipTotal) { st.pause(); st.removeAllListeners('data'); reject(new Error('That document unpacks to an unreasonable size.')); } else chunks.push(d); }); st.on('end', () => resolve(Buffer.concat(chunks).toString('utf8'))); st.on('error', reject); });
+  const get = async (n) => (zip.file(n) ? readCapped(zip.file(n)) : '');
   let doc = await get('word/document.xml');
   doc = doc.replace(/<mc:Fallback>[\s\S]*?<\/mc:Fallback>/g, ''); // avoid double counting textboxes
   const headerFiles = Object.keys(zip.files).filter((n) => /^word\/header\d*\.xml$/.test(n));

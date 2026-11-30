@@ -5,5 +5,7 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 COPY app ./app
 COPY engine ./engine
+# Run as an unprivileged user: a bug in the app can then never touch the system
+USER node
 EXPOSE 8080
 CMD ["node", "app/server.js"]

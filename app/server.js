@@ -35,8 +35,8 @@ async function createApp(opts = {}) {
     'cross-origin-opener-policy': 'same-origin-allow-popups', ...(secureCookie ? { 'strict-transport-security': 'max-age=31536000; includeSubDomains' } : {}), ...extra });
   const send = (res, code, obj, extra = {}) => { res.writeHead(code, headers({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra })); res.end(JSON.stringify(obj)); };
   const fail = (res, code, error, extra) => send(res, code, { error }, extra);
-  const readBody = (req, limit) => new Promise((resolve, reject) => { const c = []; let n = 0; req.on('data', (d) => { n += d.length; if (n > limit) { reject(Object.assign(new Error('too large'), { status: 413 })); req.destroy(); } else c.push(d); }); req.on('end', () => resolve(Buffer.concat(c))); req.on('error', reject); });
-  const readJson = async (req, limit = 64 * 1024) => { if (!/^application\/json/i.test(req.headers['content-type'] || '')) throw Object.assign(new Error('bad content type'), { status: 415 }); try { return JSON.parse((await readBody(req, limit)).toString() || '{}'); } catch (e) { if (e.status) throw e; throw Object.assign(new Error('bad json'), { status: 400 }); } };
+  const readBody = (req, limit) => new Promise((resolve, reject) => { const c = []; let n = 0, over = false; req.on('data', (d) => { n += d.length; if (n > limit) { if (!over) { over = true; c.length = 0; reject(Object.assign(new Error('too large'), { status: 413 })); } } else if (!over) c.push(d); }); req.on('end', () => resolve(Buffer.concat(c))); req.on('error', reject); });
+  const readJson = async (req, limit = 64 * 1024) => { if (!/^application\/json/i.test(req.headers['content-type'] || '')) throw Object.assign(new Error('bad content type'), { status: 415 }); try { const v = JSON.parse((await readBody(req, limit)).toString() || '{}'); if (!v || typeof v !== 'object' || Array.isArray(v)) throw Object.assign(new Error('bad json'), { status: 400 }); return v; } catch (e) { if (e.status) throw e; throw Object.assign(new Error('bad json'), { status: 400 }); } };
   const originOk = (req) => { const o = req.headers.origin; if (!o) return true; if (allowedOrigin) return o === allowedOrigin; try { return new URL(o).host === req.headers.host; } catch { return false; } };
 
   const adminSet = new Set(String(env.ADMIN_EMAILS || '').split(/[,\s;]+/).map((x) => S.normalizeEmail(x)).filter(Boolean));
@@ -116,7 +116,7 @@ async function createApp(opts = {}) {
 
   async function auth(action, req, res, client) {
     if (!limiter.hit('auth:' + client, 30, 10 * MIN)) return fail(res, 429, 'Too many attempts. Try again in a few minutes.');
-    if (action === 'logout') { const tok = S.parseCookies(req.headers.cookie)[COOKIE]; if (tok) await store.run('DELETE FROM sessions WHERE id_hash = ?', [S.sha256(tok)]); return send(res, 200, { ok: true }, clearCookie()); }
+    if (action === 'logout') { if (!/^application\/json/i.test(req.headers['content-type'] || '')) return fail(res, 415, 'Unsupported content type.'); const tok = S.parseCookies(req.headers.cookie)[COOKIE]; if (tok) await store.run('DELETE FROM sessions WHERE id_hash = ?', [S.sha256(tok)]); return send(res, 200, { ok: true }, clearCookie()); }
     const a = await readJson(req);
     if (action === 'google') {
       let g; try { g = await googleVerify(String(a.credential || '')); } catch { return fail(res, 401, 'Google sign-in failed. Please try again.'); }
@@ -240,7 +240,7 @@ async function createApp(opts = {}) {
       r.files = Object.fromEntries(Object.entries(r.files || {}).map(([k, v]) => [k, rel(v)])); r.outDir = '';
       const after = await store.get('SELECT * FROM users WHERE id = ?', [user.id]); r.account = publicUser(after);
       return send(res, 200, r);
-    } catch (e) { await refund(); return fail(res, 500, 'The analysis failed on our side. Your free analysis was not used. Please try again.'); }
+    } catch (e) { await refund(); if (e && e.userInput) return fail(res, 400, e.message); return fail(res, 500, 'The analysis failed on our side. Your free analysis was not used. Please try again.'); }
     finally { active--; userActive.delete(user.id); }
   }
   function download(user, u, res) {
@@ -251,7 +251,8 @@ async function createApp(opts = {}) {
   function sweep() { const cut = now() - Number(env.OUTPUT_RETENTION_HOURS || 24) * HOUR; try { for (const d of fs.readdirSync(OUT)) { const ud = path.join(OUT, d); for (const r of fs.readdirSync(ud)) { const rp = path.join(ud, r); if (fs.statSync(rp).mtimeMs < cut) fs.rmSync(rp, { recursive: true, force: true }); } } } catch {} store.run('DELETE FROM sessions WHERE expires_at < ?', [now()]).catch(() => {}); store.run('DELETE FROM codes WHERE expires_at < ?', [now() - DAY]).catch(() => {}); }
   const sweeper = setInterval(sweep, HOUR); sweeper.unref();
 
-  const server = http.createServer((req, res) => { handle(req, res).catch((e) => { if (res.headersSent) return res.end(); const st = e && e.status; fail(res, st || 500, st === 413 ? 'Request too large.' : st === 415 ? 'Unsupported content type.' : st === 400 ? 'Bad request.' : 'Something went wrong.'); }); });
+  const server = http.createServer((req, res) => { handle(req, res).catch((e) => { if (res.headersSent) return res.end(); const st = e && e.status; if (st === 413) { res.once('finish', () => setTimeout(() => req.destroy(), 50)); } fail(res, st || 500, st === 413 ? 'Request too large.' : st === 415 ? 'Unsupported content type.' : st === 400 ? 'Bad request.' : 'Something went wrong.'); }); });
+  server.headersTimeout = 15000; server.requestTimeout = 120000; server.keepAliveTimeout = 5000; server.maxHeadersCount = 60; // slowloris: slow or stalled clients are cut off
   return { server, store, close: async () => { clearInterval(sweeper); limiter.stop(); await new Promise((r) => server.close(r)); await store.close(); }, sweep };
 }
 module.exports = { createApp };
