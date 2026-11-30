@@ -21,6 +21,8 @@ function renderRail() {
   $('#meter-bar').style.width = ((S.step + 1) / STEPS.length * 100) + '%'; $('#meter-txt').textContent = `Step ${S.step + 1} of ${STEPS.length}`;
   document.querySelectorAll('#steps li.done').forEach((li) => li.onclick = () => { if (S.step < 4 || S.step === 5) go(+li.dataset.i); });
 }
+const rail = document.querySelector('.rail'), mb = document.getElementById('menuBtn');
+if (mb) { mb.onclick = () => { const o = rail.classList.toggle('open'); mb.setAttribute('aria-expanded', o ? 'true' : 'false'); mb.textContent = o ? '✕' : '☰'; }; stage.addEventListener('click', () => { if (rail.classList.contains('open')) { rail.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); mb.textContent = '☰'; } }); }
 const trialSpent = () => AUTH && S.user && !S.user.paid && !S.user.trialAvailable;
 // Gate: signed-out users must log in; once the free analysis is used, every step before the results asks for payment first.
 const go = (i) => { if (AUTH && !S.user) return loginView(); if (i <= 4 && trialSpent() && !(i === 3 && S.rerender)) { S.step = 0; renderRail(); return paywallView(); } S.step = i; renderRail(); VIEWS[i](); stage.scrollTop = 0; };
