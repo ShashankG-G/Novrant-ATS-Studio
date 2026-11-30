@@ -101,7 +101,7 @@ function paywallView(why) {
   const back = S.result;
   stage.innerHTML = `<section class="card paywall"><span class="eyebrow">${S.user && S.user.paid ? 'Full access' : 'Your free analysis is used'}</span><h1>Unlock full access</h1><p class="sub">${esc(why || 'You have used your one free analysis. Unlock to keep optimising resumes for every application.')}</p>
     <div class="price"><b>${price()}</b><span>USD · one-time payment</span></div>
-    <ul class="perks"><li>Full analyses: ATS rebuild for any company, XYZ rewrite, bot scan, interview prep</li><li>Fair use: up to 20 analyses per day</li><li>Secure checkout by Stripe. We never see or store your card.</li></ul>
+    <ul class="perks"><li>Full analyses: ATS rebuild for any company, XYZ rewrite, bot scan, interview prep</li><li>All 50 templates, plus country formats (US, UK, India, Germany, France, UAE and more) with photo and personal details where the country expects them</li><li>Fair use: up to 20 analyses per day</li><li>Secure checkout by Stripe. We never see or store your card.</li></ul>
     <div id="pmsg"></div><div class="actions">${back ? '<button class="btn ghost" id="bk">← Back to my results</button>' : '<span></span>'}<button class="btn go" id="pay" ${S.cfg.paymentsEnabled ? '' : 'disabled'}>Unlock for ${price()} →</button></div></section>`;
   if (back) $('#bk').onclick = () => { S.step = 5; renderRail(); VIEWS[5](); };
   $('#pay').onclick = async () => { const b = $('#pay'); b.disabled = true; b.textContent = 'Opening secure checkout…'; try { const r = await api('billing/checkout', {}); location.href = r.url; } catch (e) { $('#pmsg').innerHTML = `<div class="err">${esc(e.message)}</div>`; b.disabled = false; b.textContent = `Unlock for ${price()} →`; } };
