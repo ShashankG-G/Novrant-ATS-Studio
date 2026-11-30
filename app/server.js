@@ -2,7 +2,7 @@
 /** Novrant ATS Studio web server: mandatory login (Google or email + code), one free analysis, then Stripe-paid access. */
 const http = require('http'); const fs = require('fs'); const path = require('path'); const os = require('os');
 const svc = require('./service'); const { createStore } = require('./auth/store'); const S = require('./auth/security');
-const TPL = require('../engine/templates'); const COUNTRY = require('../engine/countries'); const photoLib = require('../engine/photo');
+const adminLib = require('./admin'); const TPL = require('../engine/templates'); const COUNTRY = require('../engine/countries'); const photoLib = require('../engine/photo');
 const { verifyGoogleIdToken } = require('./auth/google'); const stripe = require('./auth/stripe'); const { createMailer } = require('./auth/mail');
 
 const ROOT = path.join(__dirname, 'renderer');
@@ -39,7 +39,9 @@ async function createApp(opts = {}) {
   const readJson = async (req, limit = 64 * 1024) => { if (!/^application\/json/i.test(req.headers['content-type'] || '')) throw Object.assign(new Error('bad content type'), { status: 415 }); try { return JSON.parse((await readBody(req, limit)).toString() || '{}'); } catch (e) { if (e.status) throw e; throw Object.assign(new Error('bad json'), { status: 400 }); } };
   const originOk = (req) => { const o = req.headers.origin; if (!o) return true; if (allowedOrigin) return o === allowedOrigin; try { return new URL(o).host === req.headers.host; } catch { return false; } };
 
-  const publicUser = (u) => u && ({ id: u.id, email: u.email, name: u.name || '', paid: !!u.paid_at, trialAvailable: !u.paid_at && (u.trial_state === 'unused' || (u.trial_state === 'reserved' && now() - u.trial_reserved_at > 15 * MIN)) });
+  const adminSet = new Set(String(env.ADMIN_EMAILS || '').split(/[,\s;]+/).map((x) => S.normalizeEmail(x)).filter(Boolean));
+  const isAdmin = (u) => !!u && !!u.email_verified && adminSet.has(u.email_norm);
+  const publicUser = (u) => u && ({ isAdmin: isAdmin(u), id: u.id, email: u.email, name: u.name || '', paid: !!u.paid_at, trialAvailable: !u.paid_at && (u.trial_state === 'unused' || (u.trial_state === 'reserved' && now() - u.trial_reserved_at > 15 * MIN)) });
   async function sessionUser(req) {
     const tok = S.parseCookies(req.headers.cookie)[COOKIE]; if (!tok || tok.length > 100) return null;
     const row = await store.get('SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ?', [S.sha256(tok), now()]); return row || null;
@@ -90,6 +92,7 @@ async function createApp(opts = {}) {
       const user = await sessionUser(req); if (!user) return fail(res, 401, 'Please sign in.');
       if (method === 'POST' && route === 'billing/checkout') return checkout(user, res);
       if (method === 'GET' && route === 'progress') { const id = u.searchParams.get('id') || ''; if (!/^[a-z0-9]{8,40}$/.test(id)) return fail(res, 400, 'Bad id.'); res.writeHead(200, headers({ 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' })); const key = `${user.id}:${id}`; channels.set(key, res); req.on('close', () => channels.delete(key)); return res.write(': ok\n\n'); }
+      if (method === 'GET' && route === 'admin/stats') { if (!isAdmin(user)) return fail(res, 404, 'Not found.'); if (!limiter.hit('admin:' + user.id, 60, MIN)) return fail(res, 429, 'Too many requests.'); return send(res, 200, await adminLib.stats(store, { now: now(), priceCents })); }
       if (method === 'GET' && route === 'file') return download(user, u, res);
       if (method === 'GET' && route === 'templates') return send(res, 200, { ...svc.catalog(), paid: !!(await store.get('SELECT paid_at FROM users WHERE id = ?', [user.id])).paid_at });
       if (method === 'POST') {
@@ -106,7 +109,7 @@ async function createApp(opts = {}) {
       return fail(res, 404, 'Not found.');
     }
     if (method !== 'GET' && method !== 'HEAD') { res.writeHead(405, headers()); return res.end(); }
-    const rel = u.pathname === '/' ? '/index.html' : (u.pathname === '/privacy' || u.pathname === '/terms') ? u.pathname + '.html' : u.pathname; const f = path.normalize(path.join(ROOT, rel));
+    const rel = u.pathname === '/' ? '/index.html' : (u.pathname === '/privacy' || u.pathname === '/terms' || u.pathname === '/admin') ? u.pathname + '.html' : u.pathname; const f = path.normalize(path.join(ROOT, rel));
     if (!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { res.writeHead(404, headers({ 'content-type': 'text/plain' })); return res.end('not found'); }
     res.writeHead(200, headers({ 'content-type': MIME[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-cache' })); fs.createReadStream(f).pipe(res);
   }
@@ -204,7 +207,7 @@ async function createApp(opts = {}) {
     const fresh = await store.get('SELECT * FROM users WHERE id = ?', [user.id]); const fmt = parseFormat(a, !!fresh.paid_at); if (fmt.error) return send(res, fmt.status, fmt.body || { error: fmt.error });
     const run = String(a.run || ''); if (!/^[A-Za-z0-9._-]{1,140}$/.test(run) || run.startsWith('.')) return fail(res, 400, 'Bad request.');
     const base = path.join(OUT, user.id); const dir = path.resolve(base, run); if (!dir.startsWith(base + path.sep) || !fs.existsSync(dir)) return fail(res, 404, 'That analysis is no longer available. Please run it again.');
-    try { const r = await svc.render({ template: fmt.template, country: fmt.country, photoB64: fmt.photoB64, personal: fmt.personal }, dir); const rel = (f) => path.relative(base, f).split(path.sep).join('/'); return send(res, 200, { files: Object.fromEntries(Object.entries(r.files).map(([k, v]) => [k, rel(v)])), format: r.format }); }
+    try { const r = await svc.render({ template: fmt.template, country: fmt.country, photoB64: fmt.photoB64, personal: fmt.personal }, dir); const rel = (f) => path.relative(base, f).split(path.sep).join('/'); try { await store.run('INSERT INTO look_changes (id, user_id, created_at, template, country, photo) VALUES (?,?,?,?,?,?)', [S.newId(), user.id, now(), r.format.template, r.format.country, r.format.photo ? 1 : 0]); } catch (e) { /* analytics only */ } return send(res, 200, { files: Object.fromEntries(Object.entries(r.files).map(([k, v]) => [k, rel(v)])), format: r.format }); }
     catch (e) { return fail(res, 400, /no longer available/.test(e.message) || /photo/i.test(e.message) ? e.message : 'We could not render that template. Please try again.'); }
   }
   async function analyze(user, req, res) {
@@ -232,6 +235,7 @@ async function createApp(opts = {}) {
       if (r.fatal) { await refund(); return send(res, 200, r); }
       if (mode === 'trial') await store.run("UPDATE users SET trial_state = 'used', trial_used_at = ? WHERE id = ? AND paid_at IS NULL", [now(), user.id]);
       await store.run("UPDATE runs SET status = 'done' WHERE id = ?", [runId]);
+      try { const f = r.format || {}; await store.run('INSERT INTO run_stats (run_id, user_id, created_at, company, ats, template, country, photo, readiness, fidelity) VALUES (?,?,?,?,?,?,?,?,?,?)', [runId, user.id, now(), company.slice(0, 80), String((r.ats && r.ats.name) || '').slice(0, 60), f.template || null, f.country || null, f.photo ? 1 : 0, r.after && r.after.overall != null ? Number(r.after.overall) : null, r.after && r.after.fidelity != null ? Number(r.after.fidelity) : null]); } catch (e) { /* analytics must never break a user's run */ }
       const rel = (f) => f && path.relative(userOut, f).split(path.sep).join('/');
       r.files = Object.fromEntries(Object.entries(r.files || {}).map(([k, v]) => [k, rel(v)])); r.outDir = '';
       const after = await store.get('SELECT * FROM users WHERE id = ?', [user.id]); r.account = publicUser(after);

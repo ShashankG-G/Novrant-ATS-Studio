@@ -11,7 +11,7 @@ const api = (p, body) => fetch('/api/' + p, { method: body === undefined ? 'GET'
 const price = () => '$' + Number(S.cfg.priceUsd).toFixed(2);
 function renderAcct() {
   const el = $('#acct'); if (!el) return; if (!AUTH || !S.user) { el.innerHTML = ''; return; }
-  const u = S.user; el.innerHTML = `<div class="acct"><div class="who" title="${esc(u.email)}">${esc(u.name || u.email)}</div><span class="chip ${u.paid ? 'mint' : u.trialAvailable ? 'amber' : 'coral'}">${u.paid ? 'Full access' : u.trialAvailable ? '1 free analysis left' : 'Free analysis used'}</span>${!u.paid && !u.trialAvailable ? `<button class="link" id="upg">Unlock ${price()}</button>` : ''}<button class="link" id="so">Sign out</button></div>`;
+  const u = S.user; el.innerHTML = `<div class="acct"><div class="who" title="${esc(u.email)}">${esc(u.name || u.email)}</div><span class="chip ${u.paid ? 'mint' : u.trialAvailable ? 'amber' : 'coral'}">${u.paid ? 'Full access' : u.trialAvailable ? '1 free analysis left' : 'Free analysis used'}</span>${!u.paid && !u.trialAvailable ? `<button class="link" id="upg">Unlock ${price()}</button>` : ''}${u.isAdmin ? '<a class="link" href="/admin" target="_blank" rel="noopener">Admin dashboard ↗</a>' : ''}<button class="link" id="so">Sign out</button></div>`;
   $('#so').onclick = async () => { try { await api('auth/logout', {}); } catch {} S.user = null; S.result = null; S.file = null; S.peek = null; S.step = 0; renderAcct(); renderRail(); loginView(); };
   const up = $('#upg'); if (up) up.onclick = () => paywallView();
 }

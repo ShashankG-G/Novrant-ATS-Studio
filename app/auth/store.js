@@ -20,6 +20,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS stripe_events (id TEXT PRIMARY KEY, type TEXT, created_at BIGINT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS runs (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, mode TEXT NOT NULL, created_at BIGINT NOT NULL, status TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS runs_user ON runs (user_id, created_at)`,
+  `CREATE TABLE IF NOT EXISTS run_stats (run_id TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at BIGINT NOT NULL, company TEXT, ats TEXT, template TEXT, country TEXT, photo INTEGER NOT NULL DEFAULT 0, readiness REAL, fidelity REAL)`,
+  `CREATE TABLE IF NOT EXISTS look_changes (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at BIGINT NOT NULL, template TEXT, country TEXT, photo INTEGER NOT NULL DEFAULT 0)`,
 ];
 const toPg = (sql) => { let i = 0; return sql.replace(/\?/g, () => '$' + (++i)); };
 
