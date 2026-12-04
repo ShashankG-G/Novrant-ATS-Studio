@@ -7,7 +7,7 @@ const SCHEMA = [
     id TEXT PRIMARY KEY, email TEXT NOT NULL, email_norm TEXT NOT NULL UNIQUE, name TEXT,
     pw_hash TEXT, google_sub TEXT UNIQUE, email_verified INTEGER NOT NULL DEFAULT 0,
     created_at BIGINT NOT NULL, signup_ip TEXT,
-    paid_at BIGINT, stripe_payment_intent TEXT,
+    paid_at BIGINT, paid_until BIGINT, stripe_payment_intent TEXT,
     trial_state TEXT NOT NULL DEFAULT 'unused', trial_reserved_at BIGINT, trial_used_at BIGINT,
     failed_logins INTEGER NOT NULL DEFAULT 0, locked_until BIGINT NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS sessions (
@@ -21,7 +21,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS runs (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, mode TEXT NOT NULL, created_at BIGINT NOT NULL, status TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS runs_user ON runs (user_id, created_at)`,
   `CREATE TABLE IF NOT EXISTS run_stats (run_id TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at BIGINT NOT NULL, company TEXT, ats TEXT, template TEXT, country TEXT, photo INTEGER NOT NULL DEFAULT 0, readiness REAL, fidelity REAL)`,
-  `CREATE TABLE IF NOT EXISTS upi_requests (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, utr TEXT NOT NULL UNIQUE, amount_inr INTEGER NOT NULL, status TEXT NOT NULL, created_at BIGINT NOT NULL, decided_at BIGINT, decided_by TEXT)`,
+  `CREATE TABLE IF NOT EXISTS upi_requests (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, payer_name TEXT, utr TEXT NOT NULL UNIQUE, amount_inr INTEGER NOT NULL, status TEXT NOT NULL, created_at BIGINT NOT NULL, decided_at BIGINT, decided_by TEXT)`,
   `CREATE INDEX IF NOT EXISTS upi_user ON upi_requests (user_id, created_at)`,
   `CREATE TABLE IF NOT EXISTS look_changes (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at BIGINT NOT NULL, template TEXT, country TEXT, photo INTEGER NOT NULL DEFAULT 0)`,
 ];
@@ -48,6 +48,7 @@ async function createStore({ databaseUrl, pool, sqliteFile } = {}) {
       close: async () => db.close() };
   }
   for (const s of SCHEMA) await impl.run(s);
+  for (const m of ['ALTER TABLE users ADD COLUMN paid_until BIGINT', 'ALTER TABLE upi_requests ADD COLUMN payer_name TEXT']) { try { await impl.run(m); } catch { /* column already there */ } } // upgrades for databases created by an earlier version
   return impl;
 }
 module.exports = { createStore };
