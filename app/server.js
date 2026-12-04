@@ -26,8 +26,10 @@ async function createApp(opts = {}) {
   const trustProxy = env.TRUST_PROXY === '1' || prod; const secureCookie = prod ? true : publicUrl.startsWith('https://');
   const proxyHops = Math.max(1, Math.min(5, Number(env.TRUSTED_PROXY_HOPS || 1) || 1)); const COOKIE = secureCookie ? '__Host-sid' : 'sid'; const SESSION_MS = 14 * DAY; const CODE_MS = 10 * MIN;
   const allowedOrigin = publicUrl ? new URL(publicUrl).origin : null;
+  const allowedOrigins = new Set(allowedOrigin ? [allowedOrigin] : []); if (allowedOrigin) { const u0 = new URL(allowedOrigin); allowedOrigins.add(`${u0.protocol}//${u0.hostname.startsWith('www.') ? u0.hostname.slice(4) : 'www.' + u0.hostname}${u0.port ? ':' + u0.port : ''}`); } for (const o of String(env.ALLOWED_ORIGINS || '').split(/[,\s;]+/)) { try { if (o) { const x = new URL(o); if (x.protocol === 'https:' || x.hostname === 'localhost') allowedOrigins.add(x.origin); } } catch { /* ignore a bad entry */ } } // the www twin of PUBLIC_URL and any extra https domains you list
   const upiRaw = String(env.UPI_ID || 'Novrantai@kotak').trim(); const upi = /^[a-zA-Z0-9.\-_]{2,100}@[a-zA-Z0-9]{2,40}$/.test(upiRaw) ? { id: upiRaw, payee: String(env.UPI_PAYEE || 'Novrant AI').replace(/[^\w .&-]/g, '').slice(0, 40) || 'Novrant AI', amountInr: Math.max(1, Math.min(100000, Math.round(Number(env.UPI_AMOUNT_INR || 2199)))) } : null; // manual UPI: you approve each payment in /admin
   const ACCESS_MS = 365 * DAY; // every purchase is valid for one year
+  const noSignups = env.DISABLE_SIGNUPS === '1', noAnalysis = env.DISABLE_ANALYSIS === '1'; // plan-B kill switches: flip on Kuberns, no code change
   const upiRef = (u) => 'NV' + String(u.id).slice(0, 6).toUpperCase();
   let active = 0; const userActive = new Set(); const channels = new Map();
 
@@ -40,7 +42,7 @@ async function createApp(opts = {}) {
   const fail = (res, code, error, extra) => send(res, code, { error }, extra);
   const readBody = (req, limit) => new Promise((resolve, reject) => { const c = []; let n = 0, over = false; req.on('data', (d) => { n += d.length; if (n > limit) { if (!over) { over = true; c.length = 0; reject(Object.assign(new Error('too large'), { status: 413 })); } } else if (!over) c.push(d); }); req.on('end', () => resolve(Buffer.concat(c))); req.on('error', reject); });
   const readJson = async (req, limit = 64 * 1024) => { if (!/^application\/json/i.test(req.headers['content-type'] || '')) throw Object.assign(new Error('bad content type'), { status: 415 }); try { const v = JSON.parse((await readBody(req, limit)).toString() || '{}'); if (!v || typeof v !== 'object' || Array.isArray(v)) throw Object.assign(new Error('bad json'), { status: 400 }); return v; } catch (e) { if (e.status) throw e; throw Object.assign(new Error('bad json'), { status: 400 }); } };
-  const originOk = (req) => { const o = req.headers.origin; if (!o) return true; if (allowedOrigin) return o === allowedOrigin; try { return new URL(o).host === req.headers.host; } catch { return false; } };
+  const originOk = (req) => { const o = req.headers.origin; if (!o) return true; if (allowedOrigin) return allowedOrigins.has(o); try { return new URL(o).host === req.headers.host; } catch { return false; } };
 
   const exact = (x) => String(x || '').trim().toLowerCase(); // allow-lists match the exact verified address: '+tag' aliases must never inherit admin / unlimited rights
   const adminSet = new Set(String(env.ADMIN_EMAILS || '').split(/[,\s;]+/).map(exact).filter((x) => S.normalizeEmail(x)));
@@ -110,6 +112,7 @@ async function createApp(opts = {}) {
       if (method === 'GET' && route === 'file') return download(user, u, res);
       if (method === 'GET' && route === 'templates') return send(res, 200, { ...svc.catalog(), paid: !!(await store.get('SELECT paid_at FROM users WHERE id = ?', [user.id])).paid_at });
       if (method === 'POST') {
+        if ((route === 'analyze' || route === 'render') && noAnalysis) return fail(res, 503, 'Analyses are paused for maintenance. Please try again soon.');
         if (route === 'analyze') return analyze(user, req, res);
         if (route === 'render') return renderRoute(user, req, res);
         if (!limiter.hit('light:' + user.id, 60, MIN)) return fail(res, 429, 'Too many requests.');
@@ -132,11 +135,12 @@ async function createApp(opts = {}) {
     if (!limiter.hit('auth:' + client, 30, 10 * MIN)) return fail(res, 429, 'Too many attempts. Try again in a few minutes.');
     if (action === 'logout') { if (!/^application\/json/i.test(req.headers['content-type'] || '')) return fail(res, 415, 'Unsupported content type.'); const tok = S.parseCookies(req.headers.cookie)[COOKIE]; if (tok) await store.run('DELETE FROM sessions WHERE id_hash = ?', [S.sha256(tok)]); return send(res, 200, { ok: true }, clearCookie()); }
     const a = await readJson(req);
+    if (noSignups && (action === 'signup' || action === 'verify')) return fail(res, 503, 'New sign-ups are paused for a short while. Please try again later.');
     if (action === 'google') {
       let g; try { g = await googleVerify(String(a.credential || '')); } catch { return fail(res, 401, 'Google sign-in failed. Please try again.'); }
       const norm = S.normalizeEmail(g.email); if (!norm) return fail(res, 401, 'Google sign-in failed.');
       const bySub = await grantUnlimited(await store.get('SELECT * FROM users WHERE google_sub = ?', [g.sub])); let user = bySub;
-      if (!user) { user = await upsertUser({ email: g.email, norm, name: g.name, pwHash: null, googleSub: g.sub, req }); if (user.limited) return fail(res, 429, 'Too many new accounts from this network today.'); }
+      if (!user && noSignups && !(await store.get('SELECT id FROM users WHERE email_norm = ?', [norm]))) return fail(res, 503, 'New sign-ups are paused for a short while. Please try again later.'); if (!user) { user = await upsertUser({ email: g.email, norm, name: g.name, pwHash: null, googleSub: g.sub, req }); if (user.limited) return fail(res, 429, 'Too many new accounts from this network today.'); }
       return send(res, 200, { user: publicUser(user) }, await startSession(req, res, user));
     }
     const email = S.cleanEmail(a.email), norm = S.normalizeEmail(a.email); if (!norm) return fail(res, 400, 'Enter a valid email address.');

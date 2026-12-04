@@ -42,3 +42,9 @@ Set `ANTHROPIC_API_KEY` on the server: users then never enter a key, and every a
 - People can make several accounts with different real email addresses. Per-network sign-up limits slow this down but cannot stop it. This is a business trade-off, not a bug.
 - The source is public on GitHub, so anyone can run the engine themselves. The paywall protects the hosted service only. Make the repo private if that matters.
 - Payment is a one-time $24.99. A monthly subscription would need extra Stripe subscription handling.
+
+## Domain and UPI
+- `PUBLIC_URL=https://novrantatsstudio.com` (login cookies, origin checks, links in emails). The `www` twin is allowed automatically; list any extra domains in `ALLOWED_ORIGINS`.
+- Google sign-in: add the domain to the OAuth client's authorized JavaScript origins.
+- UPI (manual approval): `UPI_ID`, `UPI_AMOUNT_INR`, `UPI_PAYEE`, `UPI_NOTIFY_EMAIL` (defaults to `ADMIN_EMAILS`). Access lasts 365 days from approval.
+- Emergencies and backups: see `PLAN_B.md`.
