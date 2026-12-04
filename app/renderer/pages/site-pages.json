@@ -24,6 +24,190 @@
   "lastmod": "2026-12-04"
  },
  {
+  "path": "/resume-format/united-states",
+  "file": "country-united-states.html",
+  "title": "Resume Format for the United States: Paper, Dates, Photo",
+  "desc": "How to format a resume for the United States: US Letter paper, date style, photo rules, personal details and section order.",
+  "priority": 0.7,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/resume-format/canada",
+  "file": "country-canada.html",
+  "title": "Resume Format for Canada: Paper, Dates, Photo",
+  "desc": "How to format a resume for Canada: US Letter paper, date style, photo rules, personal details and section order.",
+  "priority": 0.7,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/resume-format/united-kingdom",
+  "file": "country-united-kingdom.html",
+  "title": "CV Format for the United Kingdom: Paper, Dates, Photo",
+  "desc": "How to format a CV for the United Kingdom: A4 paper, date style, photo rules, personal details and section order.",
+  "priority": 0.7,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/resume-format/ireland",
+  "file": "country-ireland.html",
+  "title": "CV Format for Ireland: Paper, Dates, Photo",
+  "desc": "How to format a CV for Ireland: A4 paper, date style, photo rules, personal details and section order.",
+  "priority": 0.7,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/resume-format/australia",
+  "file": "country-australia.html",
+  "title": "Resume Format for Australia: Paper, Dates, Photo",
+  "desc": "How to format a resume for Australia: A4 paper, date style, photo rules, personal details and section order.",
+  "priority": 0.7,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/resume-format/new-zealand",
+  "file": "country-new-zealand.html",
+  "title": "CV Format for New Zealand: Paper, Dates, Photo",
+  "desc": "How to format a CV for New Zealand: A4 paper, date style, photo rules, personal details and section order.",
+  "priority": 0.7,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/resume-format/india",
+  "file": "country-india.html",
+  "title": "Resume Format for India: Paper, Dates, Photo",
+  "desc": "How to format a resume for India: A4 paper, date style, photo rules, personal details and section order.",
+  "priority": 0.7,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/resume-format/germany",
+  "file": "country-germany.html",
+  "title": "CV Format for Germany: Paper, Dates, Photo",
+  "desc": "How to format a CV for Germany: A4 paper, date style, photo rules, personal details and section order.",
+  "priority": 0.7,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/resume-format/france",
+  "file": "country-france.html",
+  "title": "CV Format for France: Paper, Dates, Photo",
+  "desc": "How to format a CV for France: A4 paper, date style, photo rules, personal details and section order.",
+  "priority": 0.7,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/resume-format/netherlands",
+  "file": "country-netherlands.html",
+  "title": "CV Format for the Netherlands: Paper, Dates, Photo",
+  "desc": "How to format a CV for the Netherlands: A4 paper, date style, photo rules, personal details and section order.",
+  "priority": 0.7,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/resume-format/spain",
+  "file": "country-spain.html",
+  "title": "CV Format for Spain: Paper, Dates, Photo",
+  "desc": "How to format a CV for Spain: A4 paper, date style, photo rules, personal details and section order.",
+  "priority": 0.7,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/resume-format/italy",
+  "file": "country-italy.html",
+  "title": "CV Format for Italy: Paper, Dates, Photo",
+  "desc": "How to format a CV for Italy: A4 paper, date style, photo rules, personal details and section order.",
+  "priority": 0.7,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/resume-format/uae-gulf",
+  "file": "country-uae-gulf.html",
+  "title": "CV Format for UAE: Paper, Dates, Photo",
+  "desc": "How to format a CV for the UAE and Gulf: A4 paper, date style, photo rules, personal details and section order.",
+  "priority": 0.7,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/resume-format/singapore",
+  "file": "country-singapore.html",
+  "title": "Resume Format for Singapore: Paper, Dates, Photo",
+  "desc": "How to format a resume for Singapore: A4 paper, date style, photo rules, personal details and section order.",
+  "priority": 0.7,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/ats/workday",
+  "file": "ats-workday.html",
+  "title": "Workday Resume Tips: How It Reads Your Resume",
+  "desc": "How Workday Recruiting typically reads a resume: columns, tables, text boxes, file type, dates, and what to do so your profile parses cleanly.",
+  "priority": 0.6,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/ats/taleo",
+  "file": "ats-taleo.html",
+  "title": "Oracle Taleo Resume Tips: How It Reads Your Resume",
+  "desc": "How Oracle Taleo typically reads a resume: columns, tables, text boxes, file type, dates, and what to do so your profile parses cleanly.",
+  "priority": 0.6,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/ats/successfactors",
+  "file": "ats-successfactors.html",
+  "title": "SAP SuccessFactors Resume Tips: How It Reads Your Resume",
+  "desc": "How SAP SuccessFactors Recruiting typically reads a resume: columns, tables, text boxes, file type, dates, and what to do so your profile parses cleanly.",
+  "priority": 0.6,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/ats/icims",
+  "file": "ats-icims.html",
+  "title": "iCIMS Resume Tips: How It Reads Your Resume",
+  "desc": "How iCIMS Talent Cloud typically reads a resume: columns, tables, text boxes, file type, dates, and what to do so your profile parses cleanly.",
+  "priority": 0.6,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/ats/greenhouse",
+  "file": "ats-greenhouse.html",
+  "title": "Greenhouse Resume Tips: How It Reads Your Resume",
+  "desc": "How Greenhouse typically reads a resume: columns, tables, text boxes, file type, dates, and what to do so your profile parses cleanly.",
+  "priority": 0.6,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/ats/lever",
+  "file": "ats-lever.html",
+  "title": "Lever Resume Tips: How It Reads Your Resume",
+  "desc": "How Lever typically reads a resume: columns, tables, text boxes, file type, dates, and what to do so your profile parses cleanly.",
+  "priority": 0.6,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/ats/smartrecruiters",
+  "file": "ats-smartrecruiters.html",
+  "title": "SmartRecruiters Resume Tips: How It Reads Your Resume",
+  "desc": "How SmartRecruiters typically reads a resume: columns, tables, text boxes, file type, dates, and what to do so your profile parses cleanly.",
+  "priority": 0.6,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/ats/ashby",
+  "file": "ats-ashby.html",
+  "title": "Ashby Resume Tips: How It Reads Your Resume",
+  "desc": "How Ashby typically reads a resume: columns, tables, text boxes, file type, dates, and what to do so your profile parses cleanly.",
+  "priority": 0.6,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/ats-systems",
+  "file": "ats-systems.html",
+  "title": "ATS Systems: How Workday, Taleo, iCIMS & More Read Resumes",
+  "desc": "How major applicant tracking systems such as Workday, Taleo, SuccessFactors, iCIMS, Greenhouse and Lever read your resume, and how to format for each.",
+  "priority": 0.7,
+  "lastmod": "2026-12-04"
+ },
+ {
   "path": "/resume-format-by-country",
   "file": "resume-format-by-country.html",
   "title": "Resume Format by Country: US, UK, India, Germany & More",

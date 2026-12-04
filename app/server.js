@@ -28,7 +28,8 @@ async function createApp(opts = {}) {
   const allowedOrigin = publicUrl ? new URL(publicUrl).origin : null;
   const allowedOrigins = new Set(allowedOrigin ? [allowedOrigin] : []); if (allowedOrigin) { const u0 = new URL(allowedOrigin); allowedOrigins.add(`${u0.protocol}//${u0.hostname.startsWith('www.') ? u0.hostname.slice(4) : 'www.' + u0.hostname}${u0.port ? ':' + u0.port : ''}`); } for (const o of String(env.ALLOWED_ORIGINS || '').split(/[,\s;]+/)) { try { if (o) { const x = new URL(o); if (x.protocol === 'https:' || x.hostname === 'localhost') allowedOrigins.add(x.origin); } } catch { /* ignore a bad entry */ } } // the www twin of PUBLIC_URL and any extra https domains you list
   const upiRaw = String(env.UPI_ID || 'Novrantai@kotak').trim(); const upi = /^[a-zA-Z0-9.\-_]{2,100}@[a-zA-Z0-9]{2,40}$/.test(upiRaw) ? { id: upiRaw, payee: String(env.UPI_PAYEE || 'Novrant AI').replace(/[^\w .&-]/g, '').slice(0, 40) || 'Novrant AI', amountInr: Math.max(1, Math.min(100000, Math.round(Number(env.UPI_AMOUNT_INR || 2199)))) } : null; // manual UPI: you approve each payment in /admin
-  const ACCESS_MS = 365 * DAY; // every purchase is valid for one year
+  const ACCESS_MS = 365 * DAY; const ADDON_INR = Math.max(1, Math.round(Number(env.ADDON_INR || 400))); // optional add-on pack; plan + pack = 2599
+  const KINDS = new Set(['plan', 'addon', 'bundle']); const kindAmount = (k) => (k === 'addon' ? ADDON_INR : k === 'bundle' ? upi.amountInr + ADDON_INR : upi.amountInr); // every purchase is valid for one year
   const noSignups = env.DISABLE_SIGNUPS === '1', noAnalysis = env.DISABLE_ANALYSIS === '1'; // plan-B kill switches: flip on Kuberns, no code change
   const upiRef = (u) => 'NV' + String(u.id).slice(0, 6).toUpperCase();
   let active = 0; const userActive = new Set(); const channels = new Map();
@@ -49,7 +50,7 @@ async function createApp(opts = {}) {
   const unlimitedSet = new Set(['shashankbs_@outlook.com', ...String(env.UNLIMITED_EMAILS || '').split(/[,\s;]+/)].map(exact).filter((x) => S.normalizeEmail(x)));
   const isUnlimited = (u) => !!u && !!u.email_verified && unlimitedSet.has(exact(u.email));
   const isAdmin = (u) => !!u && !!u.email_verified && adminSet.has(exact(u.email));
-  const publicUser = (u) => u && ({ isAdmin: isAdmin(u), id: u.id, email: u.email, name: u.name || '', paid: !!u.paid_at, paidUntil: u.paid_until ? Number(u.paid_until) : null, trialAvailable: !u.paid_at && (u.trial_state === 'unused' || (u.trial_state === 'reserved' && now() - u.trial_reserved_at > 15 * MIN)) });
+  const publicUser = (u) => u && ({ isAdmin: isAdmin(u), id: u.id, email: u.email, name: u.name || '', paid: !!u.paid_at, paidUntil: u.paid_until ? Number(u.paid_until) : null, addons: !!(u.addons_until && Number(u.addons_until) > now()) || isUnlimited(u), addonsUntil: u.addons_until ? Number(u.addons_until) : null, trialAvailable: !u.paid_at && (u.trial_state === 'unused' || (u.trial_state === 'reserved' && now() - u.trial_reserved_at > 15 * MIN)) });
   async function grantUnlimited(row) { if (row && !row.paid_at && isUnlimited(row)) { await store.run('UPDATE users SET paid_at = ? WHERE id = ? AND paid_at IS NULL', [now(), row.id]); row.paid_at = now(); } return row; }
   async function sessionUser(req) {
     const tok = S.parseCookies(req.headers.cookie)[COOKIE]; if (!tok || tok.length > 100) return null;
@@ -104,9 +105,10 @@ async function createApp(opts = {}) {
       if (route === 'upi/review' && (method === 'GET' || method === 'POST')) return upiReview(req, res, u, client);
       const user = await sessionUser(req); if (!user) return fail(res, 401, 'Please sign in.');
       if (method === 'POST' && route === 'billing/checkout') return checkout(user, res);
-      if (method === 'GET' && route === 'billing/upi') return upiInfo(user, res);
+      if (method === 'GET' && route === 'billing/upi') return upiInfo(user, res, u.searchParams.get('kind'));
       if (method === 'POST' && route === 'billing/upi/submit') return upiSubmit(user, req, res);
       if (route === 'admin/upi' || route === 'admin/upi/decide') { if (!isAdmin(user)) return fail(res, 404, 'Not found.'); if (!limiter.hit('admin:' + user.id, 60, MIN)) return fail(res, 429, 'Too many requests.'); return method === 'GET' && route === 'admin/upi' ? upiAdminList(res) : method === 'POST' && route === 'admin/upi/decide' ? upiDecide(user, req, res) : fail(res, 404, 'Not found.'); }
+      if (await require('./addons-routes').handle({ store, limiter, send, fail, readJson, env, now, OUT, isUnlimited }, route, method, user, req, res)) return;
       if (method === 'GET' && route === 'progress') { const id = u.searchParams.get('id') || ''; if (!/^[a-z0-9]{8,40}$/.test(id)) return fail(res, 400, 'Bad id.'); const key = `${user.id}:${id}`; const mine = [...channels.keys()].filter((k) => k.startsWith(user.id + ':')); if (channels.size >= 300 || (!channels.has(key) && mine.length >= 3)) { return fail(res, 429, 'Too many open progress streams.'); } res.writeHead(200, headers({ 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' })); const prev = channels.get(key); if (prev) try { prev.end(); } catch {} channels.set(key, res); req.on('close', () => { if (channels.get(key) === res) channels.delete(key); }); return res.write(': ok\n\n'); }
       if (method === 'GET' && route === 'admin/stats') { if (!isAdmin(user)) return fail(res, 404, 'Not found.'); if (!limiter.hit('admin:' + user.id, 60, MIN)) return fail(res, 429, 'Too many requests.'); return send(res, 200, await adminLib.stats(store, { now: now(), priceCents, freeEmails: unlimitedSet })); }
       if (method === 'GET' && route === 'file') return download(user, u, res);
@@ -129,12 +131,12 @@ async function createApp(opts = {}) {
     return serveStatic(req, res, u, method);
   }
   // ---- public site: clean URLs, robots, sitemap, canonical redirects, 404 ----
-  const PAGES = { '/': 'home.html', '/ats-resume-checker': 'ats-resume-checker.html', '/resume-templates': 'resume-templates.html', '/resume-format-by-country': 'resume-format-by-country.html', '/guides/what-is-an-ats': 'guide-what-is-an-ats.html', '/guides/resume-vs-cv': 'guide-resume-vs-cv.html' };
+  const pageMap = () => { const m = {}; for (const g of pageList()) m[g.path] = g.file; return m; };
   const SHELL = { '/app': 'index.html', '/privacy': 'privacy.html', '/terms': 'terms.html', '/admin': 'admin.html', '/upi-confirm': 'upi-confirm.html' };
   const PRIVATE_PAGES = new Set(['/app', '/admin', '/upi-confirm']);
   const originFor = (req) => publicUrl ? new URL(publicUrl).origin : `http://${String(req.headers.host || 'localhost').replace(/[^A-Za-z0-9.:\[\]-]/g, '')}`;
   const verifyTag = () => /^[A-Za-z0-9_-]{20,80}$/.test(env.GOOGLE_SITE_VERIFICATION || '') ? `<meta name="google-site-verification" content="${env.GOOGLE_SITE_VERIFICATION}">\n` : '';
-  const pageList = () => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'pages', 'site-pages.json'), 'utf8')); } catch { return []; } };
+  let pageCache = null; const pageList = () => { if (pageCache) return pageCache; try { pageCache = JSON.parse(fs.readFileSync(path.join(ROOT, 'pages', 'site-pages.json'), 'utf8')); } catch { pageCache = []; } return pageCache; };
   const redirect = (res, to) => { res.writeHead(301, headers({ location: to, 'cache-control': 'public, max-age=3600' })); res.end(); };
   function sendFile(req, res, f, code, cache, extra = {}) {
     const type = MIME[path.extname(f)] || 'application/octet-stream';
@@ -152,8 +154,8 @@ async function createApp(opts = {}) {
     if (p === '/sitemap.xml') { const o = originFor(req); const x = pageList().map((g) => `  <url><loc>${o}${g.path === '/' ? '/' : g.path}</loc><lastmod>${g.lastmod}</lastmod></url>`).join('\n'); res.writeHead(200, headers({ 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' })); return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${x}\n</urlset>\n`); }
     if (p.length > 1 && p.endsWith('/')) return redirect(res, p.replace(/\/+$/, '') + u.search);
     if (/^\/google[a-f0-9]{16}\.html$/.test(p)) { const gf = path.join(ROOT, p.slice(1)); if (fs.existsSync(gf)) return sendFile(req, res, gf, 200, 'public, max-age=600'); }
-    if (p.endsWith('.html')) { const clean = p.slice(0, -5) === '/index' ? '/' : p.slice(0, -5); if (PAGES[clean] || SHELL[clean]) return redirect(res, clean + u.search); return notFound(req, res); }
-    if (PAGES[p]) return sendFile(req, res, path.join(ROOT, 'pages', PAGES[p]), 200, 'public, max-age=600');
+    if (p.endsWith('.html')) { const clean = p.slice(0, -5) === '/index' ? '/' : p.slice(0, -5); if (pageMap()[clean] || SHELL[clean]) return redirect(res, clean + u.search); return notFound(req, res); }
+    { const pf = pageMap()[p]; if (pf && /^[a-z0-9-]+\.html$/.test(pf)) return sendFile(req, res, path.join(ROOT, 'pages', pf), 200, 'public, max-age=600'); }
     if (SHELL[p]) return sendFile(req, res, path.join(ROOT, SHELL[p]), 200, 'no-cache', PRIVATE_PAGES.has(p) ? { 'x-robots-tag': 'noindex, nofollow' } : {});
     if (p === '/index' || p.startsWith('/pages/') || p.includes('\0')) return notFound(req, res);
     let f; try { f = path.normalize(path.join(ROOT, decodeURIComponent(p))); } catch { return notFound(req, res); }
@@ -226,32 +228,34 @@ async function createApp(opts = {}) {
     catch { return fail(res, 502, "We couldn't start checkout. Please try again."); }
   }
   const canRenew = (f) => !f || !f.paid_at || (f.paid_until && Number(f.paid_until) - now() < 30 * DAY); // renewing is allowed in the last 30 days of a year
-  async function upiInfo(user, res) {
+  async function upiInfo(user, res, kindIn) {
     if (!upi) return send(res, 200, { enabled: false });
-    const fresh = await store.get('SELECT paid_at, paid_until FROM users WHERE id = ?', [user.id]); const last = await store.get('SELECT status FROM upi_requests WHERE user_id = ? ORDER BY created_at DESC', [user.id]); const ref = upiRef(user);
-    const link = `upi://pay?pa=${encodeURIComponent(upi.id)}&pn=${encodeURIComponent(upi.payee)}&am=${upi.amountInr}.00&cu=INR&tn=${encodeURIComponent('Novrant ' + ref)}`;
+    const kind = KINDS.has(kindIn) ? kindIn : 'plan'; const amt = kindAmount(kind);
+    const fresh = await store.get('SELECT paid_at, paid_until, addons_until FROM users WHERE id = ?', [user.id]); const last = await store.get('SELECT status FROM upi_requests WHERE user_id = ? ORDER BY created_at DESC', [user.id]); const ref = upiRef(user);
+    const link = `upi://pay?pa=${encodeURIComponent(upi.id)}&pn=${encodeURIComponent(upi.payee)}&am=${amt}.00&cu=INR&tn=${encodeURIComponent('Novrant ' + ref)}`;
     let qr = ''; try { const q = require('qrcode-generator')(0, 'M'); q.addData(link); q.make(); qr = 'data:image/svg+xml;base64,' + Buffer.from(q.createSvgTag({ cellSize: 6, margin: 4, scalable: true })).toString('base64'); } catch { qr = ''; }
-    return send(res, 200, { enabled: true, qr, upiId: upi.id, payee: upi.payee, amountInr: upi.amountInr, ref, link, paid: !!(fresh && fresh.paid_at), paidUntil: fresh && fresh.paid_until ? Number(fresh.paid_until) : null, canPay: canRenew(fresh), validityDays: 365, status: last ? last.status : null });
+    return send(res, 200, { enabled: true, qr, upiId: upi.id, payee: upi.payee, amountInr: amt, kind, prices: { plan: upi.amountInr, addon: ADDON_INR, bundle: upi.amountInr + ADDON_INR }, hasAddons: !!(fresh && fresh.addons_until && Number(fresh.addons_until) > now()), ref, link, paid: !!(fresh && fresh.paid_at), paidUntil: fresh && fresh.paid_until ? Number(fresh.paid_until) : null, canPay: kind === 'addon' ? !!(fresh && fresh.paid_at) && !(fresh.addons_until && Number(fresh.addons_until) - now() > 30 * DAY) : canRenew(fresh), validityDays: 365, status: last ? last.status : null });
   }
   /** Signed, expiring review link that goes in the owner's email. It only opens a confirmation page; nothing happens until a button on that page is pressed. */
   const reviewSig = (id, exp) => S.hmac(secret, `upi-review|${id}|${exp}`);
   const reviewOk = (id, exp, sig) => /^[a-f0-9]{32}$/.test(String(id)) && Number(exp) > now() && Number(exp) < now() + 8 * DAY && typeof sig === 'string' && sig.length === 64 && S.safeEq(sig, reviewSig(id, Number(exp)));
   const notifyList = () => String(env.UPI_NOTIFY_EMAIL || '').split(/[,\s;]+/).filter((x) => S.normalizeEmail(x)).concat(String(env.UPI_NOTIFY_EMAIL ? '' : env.ADMIN_EMAILS || '').split(/[,\s;]+/).filter((x) => S.normalizeEmail(x)));
-  async function notifyOwner(user, reqId, payer, utr) {
+  async function notifyOwner(user, reqId, payer, utr, amt = upi.amountInr, kind = 'plan') {
     const to = [...new Set(notifyList().map((x) => x.trim()))]; if (!to.length) return; const exp = now() + 7 * DAY; const url = `${publicUrl || 'http://localhost'}/upi-confirm?id=${reqId}&exp=${exp}&sig=${reviewSig(reqId, exp)}`;
-    const text = `A customer says they paid by UPI.\n\nName on payment: ${payer}\nAccount name:    ${user.name || '(not given)'}\nAccount email:   ${user.email}\nUTR:             ${utr}\nAmount:          Rs ${upi.amountInr}\nPayment note:    ${upiRef(user)}\n\n1. Open your bank / UPI app and find this payment (same UTR and amount).\n2. Then tap the link below and press YES to approve (or NO to reject).\n\n${url}\n\nThe link works for 7 days and decides this one payment only. Approving gives the account access for 1 year. If you did not see the money, press NO or just ignore this email.`;
-    for (const t of to) { try { await mailer.send({ to: t, subject: `UPI payment to verify: Rs ${upi.amountInr} from ${payer}`, text }); } catch { /* the request stays pending in /admin even if the email fails */ } }
+    const text = `A customer says they paid by UPI.\n\nName on payment: ${payer}\nAccount name:    ${user.name || '(not given)'}\nAccount email:   ${user.email}\nUTR:             ${utr}\nAmount:          Rs ${amt} (${kind})\nPayment note:    ${upiRef(user)}\n\n1. Open your bank / UPI app and find this payment (same UTR and amount).\n2. Then tap the link below and press YES to approve (or NO to reject).\n\n${url}\n\nThe link works for 7 days and decides this one payment only. Approving gives the account access for 1 year. If you did not see the money, press NO or just ignore this email.`;
+    for (const t of to) { try { await mailer.send({ to: t, subject: `UPI payment to verify: Rs ${amt} (${kind}) from ${payer}`, text }); } catch { /* the request stays pending in /admin even if the email fails */ } }
   }
   async function upiSubmit(user, req, res) {
     if (!upi) return fail(res, 503, 'UPI payments are not available yet.');
-    const a = await readJson(req, 2048); const fresh = await store.get('SELECT paid_at, paid_until FROM users WHERE id = ?', [user.id]); if (!canRenew(fresh)) return fail(res, 409, 'You already have full access.');
+    const a = await readJson(req, 2048); const kind = KINDS.has(a.kind) ? a.kind : 'plan'; const amt = kindAmount(kind); const fresh = await store.get('SELECT paid_at, paid_until, addons_until FROM users WHERE id = ?', [user.id]);
+    if (kind === 'addon') { if (!fresh.paid_at) return fail(res, 409, 'Unlock full access first, or choose the bundle.'); if (fresh.addons_until && Number(fresh.addons_until) - now() > 30 * DAY) return fail(res, 409, 'You already have the add-on pack.'); } else if (!canRenew(fresh)) return fail(res, 409, 'You already have full access.');
     const payer = String(a.name || '').replace(/[\r\n\t<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60); if (payer.length < 2) return fail(res, 400, 'Enter your name exactly as it appears on the UPI payment.');
     const utr = String(a.utr || '').replace(/\s+/g, '').toUpperCase(); if (!/^[A-Z0-9]{12,22}$/.test(utr)) return fail(res, 400, 'Enter the 12-digit UTR / transaction reference shown in your UPI app after paying.');
     if (!limiter.hit('upi:' + user.id, 8, DAY)) return fail(res, 429, 'Too many submissions today. Please try again tomorrow.');
     if (await store.get("SELECT id FROM upi_requests WHERE user_id = ? AND status = 'pending'", [user.id])) return fail(res, 409, 'Your payment is already waiting for approval.');
-    const id = S.newId(); try { await store.run("INSERT INTO upi_requests (id, user_id, payer_name, utr, amount_inr, status, created_at) VALUES (?,?,?,?,?,'pending',?)", [id, user.id, payer, utr, upi.amountInr, now()]); }
+    const id = S.newId(); try { await store.run("INSERT INTO upi_requests (id, user_id, payer_name, utr, amount_inr, status, created_at, kind) VALUES (?,?,?,?,?,'pending',?,?)", [id, user.id, payer, utr, amt, now(), kind]); }
     catch (e) { if (/unique|duplicate|constraint/i.test(String((e && e.message) || '') + ' ' + String((e && e.code) || ''))) return fail(res, 409, 'That reference has already been submitted.'); throw e; }
-    await notifyOwner(user, id, payer, utr);
+    await notifyOwner(user, id, payer, utr, amt, kind);
     return send(res, 200, { ok: true, status: 'pending' });
   }
   async function upiAdminList(res) {
@@ -263,7 +267,9 @@ async function createApp(opts = {}) {
     const row = await store.get('SELECT * FROM upi_requests WHERE id = ?', [id]); if (!row) return { status: 404, error: 'Not found.' };
     const done = await store.run('UPDATE upi_requests SET status = ?, decided_at = ?, decided_by = ? WHERE id = ? AND status = \'pending\'', [action === 'approve' ? 'approved' : 'rejected', now(), by, id]); if (done.changes !== 1) return { status: 409, error: 'Already decided.' };
     const u = await store.get('SELECT * FROM users WHERE id = ?', [row.user_id]); let until = null;
-    if (action === 'approve' && u) {
+    const kind = row.kind || 'plan';
+    if (action === 'approve' && u && (kind === 'addon' || kind === 'bundle')) { const b = Math.max(Number(u.addons_until) || 0, now()); await store.run('UPDATE users SET addons_until = ? WHERE id = ?', [b + ACCESS_MS, u.id]); }
+    if (action === 'approve' && u && kind !== 'addon') {
       if (u.paid_at && !u.paid_until) until = null; // unlimited / legacy accounts never expire
       else { const base = Math.max(Number(u.paid_until) || 0, now()); until = base + ACCESS_MS; await store.run('UPDATE users SET paid_at = COALESCE(paid_at, ?), paid_until = ? WHERE id = ?', [now(), until, u.id]); }
     }

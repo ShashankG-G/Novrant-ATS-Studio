@@ -110,11 +110,13 @@ function paywallView(why) {
   if (back) $('#bk').onclick = () => { S.step = 5; renderRail(); VIEWS[5](); };
   if ($('#pay')) $('#pay').onclick = async () => { const b = $('#pay'); b.disabled = true; b.textContent = 'Opening secure checkout…'; try { const r = await api('billing/checkout', {}); location.href = r.url; } catch (e) { $('#pmsg').innerHTML = `<div class="err">${esc(e.message)}</div>`; b.disabled = false; b.textContent = `Unlock for ${price()} →`; } };
 }
+var UPI_KIND = 'plan'; window.UPI_KIND = UPI_KIND;
 async function upiBlock() {
-  const box = $('#upi'); if (!box) return; let d; try { d = await api('billing/upi'); } catch { return; } if (!d || !d.enabled) { box.remove(); return; }
+  const box = $('#upi'); if (!box) return; let d; try { d = await api('billing/upi?kind=' + encodeURIComponent(window.UPI_KIND || 'plan')); } catch { return; } if (!d || !d.enabled) { box.remove(); return; }
   const until = d.paidUntil ? new Date(d.paidUntil).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   if (d.paid) { S.user = (await api('me')).user; renderAcct(); }
-  if (d.paid && !d.canPay) { box.innerHTML = `<div class="callout ok"><div><b>Your access is active${until ? ' until ' + esc(until) : ''}.</b> You can renew during the last 30 days.</div></div>`; return; }
+  if (d.paid && !d.canPay && d.kind !== 'addon') { box.innerHTML = `<div class="callout ok"><div><b>Your access is active${until ? ' until ' + esc(until) : ''}.</b> You can renew during the last 30 days.</div></div>${d.hasAddons ? '' : '<div class="actions"><span></span><button class="btn ghost" id="addonPick">Add the optional add-on pack (₹' + esc(d.prices.addon) + ')</button></div>'}`; const ap = $('#addonPick'); if (ap) ap.onclick = () => { window.UPI_KIND = 'addon'; upiBlock(); }; return; }
+  const pick = d.prices ? `<div class="tabs" id="kindPick">${[['plan', 'Full access ₹' + d.prices.plan], ['bundle', 'Access + add-on pack ₹' + d.prices.bundle]].concat(d.paid ? [['addon', 'Add-on pack only ₹' + d.prices.addon]] : []).map((k) => `<button class="tab ${d.kind === k[0] ? 'on' : ''}" data-k="${k[0]}">${k[1]}</button>`).join('')}</div><p class="tiny">The add-on pack is optional: cover letter, LinkedIn optimizer, unlimited re-tests.</p>` : '';
   const safeLink = /^upi:\/\/pay\?/.test(d.link) ? d.link : '';
   const form = d.status === 'pending' ? '<div class="callout info"><span class="ic">⏳</span><div><b>Payment submitted.</b> We check it against our bank record and unlock your account, usually within a few hours. You will get an email when it is done.</div></div><div class="actions"><span></span><button class="btn ghost" id="upiRef">Check status</button></div>'
     : `${d.status === 'rejected' ? '<div class="err">We could not match your last payment. Check the reference and try again.</div>' : ''}
@@ -122,9 +124,10 @@ async function upiBlock() {
     <div class="row-in stack"><input id="pname" autocomplete="name" maxlength="60" placeholder="Your name, as shown on the UPI payment" aria-label="Your name"><input id="utr" inputmode="text" autocomplete="off" maxlength="30" placeholder="12-digit UTR" aria-label="UTR reference"><button class="btn go" id="utrGo">Submit payment</button></div><div id="umsg"></div>`;
   const qrOk = /^data:image\/svg\+xml;base64,[A-Za-z0-9+\/=]+$/.test(d.qr || '');
   const qrBox = qrOk && d.status !== 'pending' ? `<figure class="upiqr"><img src="${d.qr}" width="188" height="188" alt="UPI QR code to pay ₹${esc(d.amountInr)} to ${esc(d.upiId)}"><figcaption>Scan with Google Pay, PhonePe, Paytm or any UPI app. The amount and note are filled in for you.</figcaption></figure>` : '';
-  box.innerHTML = `<div class="or"><span>or pay with UPI (India)</span></div><div class="upi-top"><b>₹${esc(d.amountInr)}</b><span>${d.paid ? 'renewal' : 'one-time'} · valid for 1 year</span>${safeLink ? `<a class="btn ghost" href="${esc(safeLink)}">Open my UPI app</a>` : ''}</div>${qrBox}${form}`;
+  box.innerHTML = `<div class="or"><span>or pay with UPI (India)</span></div>${d.status === 'pending' ? '' : pick}<div class="upi-top"><b>₹${esc(d.amountInr)}</b><span>${d.paid ? 'renewal' : 'one-time'} · valid for 1 year</span>${safeLink ? `<a class="btn ghost" href="${esc(safeLink)}">Open my UPI app</a>` : ''}</div>${qrBox}${form}`;
+  document.querySelectorAll('#kindPick .tab').forEach((b) => (b.onclick = () => { window.UPI_KIND = b.dataset.k; upiBlock(); }));
   const rf = $('#upiRef'); if (rf) rf.onclick = () => upiBlock();
-  const go = $('#utrGo'); if (go) { if (S.user && S.user.name) $('#pname').value = S.user.name; go.onclick = async () => { go.disabled = true; try { await api('billing/upi/submit', { name: $('#pname').value, utr: $('#utr').value }); upiBlock(); } catch (e) { $('#umsg').innerHTML = `<div class="err">${esc(e.message)}</div>`; go.disabled = false; } }; }
+  const go = $('#utrGo'); if (go) { if (S.user && S.user.name) $('#pname').value = S.user.name; go.onclick = async () => { go.disabled = true; try { await api('billing/upi/submit', { name: $('#pname').value, utr: $('#utr').value, kind: d.kind }); upiBlock(); } catch (e) { $('#umsg').innerHTML = `<div class="err">${esc(e.message)}</div>`; go.disabled = false; } }; }
 }
 async function confirmPayment() {
   history.replaceState({}, '', location.pathname);
@@ -233,7 +236,7 @@ const VIEWS = [
   },
   function results() {
     const r = S.result; if (!r) return go(0);
-    const tabs = [['overview', 'Overview'], ['missing', "What's missing"], ['rewrite', 'Rewrite'], ['bot', 'ATS bot scan'], ['interview', 'Interview'], ['files', 'Files & report']];
+    const tabs = [['overview', 'Overview'], ['missing', "What's missing"], ['rewrite', 'Rewrite'], ['bot', 'ATS bot scan'], ['interview', 'Interview'], ['files', 'Files & report']].concat(AUTH ? [['addons', 'Add-ons']] : []);
     stage.innerHTML = `<section class="card"><span class="eyebrow">Step 5 · Results</span><h1>${esc(S.company)} · ${esc(S.role)}</h1><div class="tabs">${tabs.map((t) => `<button class="tab ${S.tab === t[0] ? 'on' : ''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div><div id="tb"></div></section>`;
     document.querySelectorAll('.tab').forEach((b) => b.onclick = () => { S.tab = b.dataset.t; VIEWS[5](); });
     TABS[S.tab](r, $('#tb'));

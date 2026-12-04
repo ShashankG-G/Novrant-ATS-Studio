@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Novrant ATS Studio: send this job",
+  "version": "1.0.0",
+  "description": "Send the job description on this page to Novrant ATS Studio. Nothing is sent anywhere except a new tab you can see.",
+  "permissions": ["activeTab", "scripting"],
+  "action": { "default_title": "Send this job to ATS Studio", "default_popup": "popup.html" }
+}
