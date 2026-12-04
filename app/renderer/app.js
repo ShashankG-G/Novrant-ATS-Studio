@@ -100,13 +100,26 @@ function loginView(note) {
   if (g) loadGoogle(() => { google.accounts.id.initialize({ client_id: S.cfg.googleClientId, callback: async (resp) => { msg(''); try { const r = await api('auth/google', { credential: resp.credential }); afterAuth(r.user); } catch (e) { msg(e.message); } } }); google.accounts.id.renderButton($('#gbtn'), { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'continue_with', width: 320 }); });
 }
 function paywallView(why) {
-  const back = S.result;
+  const back = S.result; const stripeOn = !!S.cfg.paymentsEnabled, upiOn = !!S.cfg.upiEnabled, showCard = stripeOn || !upiOn;
   stage.innerHTML = `<section class="card paywall"><span class="eyebrow">${S.user && S.user.paid ? 'Full access' : 'Your free analysis is used'}</span><h1>Unlock full access</h1><p class="sub">${esc(why || 'You have used your one free analysis. Unlock to keep optimising resumes for every application.')}</p>
-    <div class="price"><b>${price()}</b><span>USD · one-time payment</span></div>
-    <ul class="perks"><li>Full analyses: ATS rebuild for any company, XYZ rewrite, bot scan, interview prep</li><li>All 50 templates, plus country formats (US, UK, India, Germany, France, UAE and more) with photo and personal details where the country expects them</li><li>Fair use: up to 20 analyses per day</li><li>Secure checkout by Stripe. We never see or store your card.</li></ul>
-    <div id="pmsg"></div><div class="actions">${back ? '<button class="btn ghost" id="bk">← Back to my results</button>' : '<span></span>'}<button class="btn go" id="pay" ${S.cfg.paymentsEnabled ? '' : 'disabled'}>Unlock for ${price()} →</button></div></section>`;
+    ${showCard ? `<div class="price"><b>${price()}</b><span>USD · one-time payment</span></div>` : ''}
+    <ul class="perks"><li>Full analyses: ATS rebuild for any company, XYZ rewrite, bot scan, interview prep</li><li>All 50 templates, plus country formats (US, UK, India, Germany, France, UAE and more) with photo and personal details where the country expects them</li><li>Fair use: up to 20 analyses per day</li>${showCard ? '<li>Secure checkout by Stripe. We never see or store your card.</li>' : '<li>Pay with any UPI app. We only see the transaction reference you submit.</li>'}</ul>
+    <div id="pmsg"></div><div class="actions">${back ? '<button class="btn ghost" id="bk">← Back to my results</button>' : '<span></span>'}${showCard ? `<button class="btn go" id="pay" ${stripeOn ? '' : 'disabled'}>Unlock for ${price()} →</button>` : ''}</div>${S.cfg.upiEnabled ? '<div id="upi" class="upi"></div>' : ''}</section>`;
+  if (S.cfg.upiEnabled) upiBlock();
   if (back) $('#bk').onclick = () => { S.step = 5; renderRail(); VIEWS[5](); };
-  $('#pay').onclick = async () => { const b = $('#pay'); b.disabled = true; b.textContent = 'Opening secure checkout…'; try { const r = await api('billing/checkout', {}); location.href = r.url; } catch (e) { $('#pmsg').innerHTML = `<div class="err">${esc(e.message)}</div>`; b.disabled = false; b.textContent = `Unlock for ${price()} →`; } };
+  if ($('#pay')) $('#pay').onclick = async () => { const b = $('#pay'); b.disabled = true; b.textContent = 'Opening secure checkout…'; try { const r = await api('billing/checkout', {}); location.href = r.url; } catch (e) { $('#pmsg').innerHTML = `<div class="err">${esc(e.message)}</div>`; b.disabled = false; b.textContent = `Unlock for ${price()} →`; } };
+}
+async function upiBlock() {
+  const box = $('#upi'); if (!box) return; let d; try { d = await api('billing/upi'); } catch { return; } if (!d || !d.enabled) { box.remove(); return; }
+  if (d.paid) { box.innerHTML = '<div class="callout ok"><div>Payment approved. You now have full access.</div></div>'; S.user = (await api('me')).user; renderAcct(); return; }
+  const safeLink = /^upi:\/\/pay\?/.test(d.link) ? d.link : '';
+  const form = d.status === 'pending' ? '<div class="callout info"><span class="ic">⏳</span><div><b>Payment submitted.</b> We check it against our bank record and unlock your account, usually within a few hours.</div></div><div class="actions"><span></span><button class="btn ghost" id="upiRef">Check status</button></div>'
+    : `${d.status === 'rejected' ? '<div class="err">We could not match your last payment. Check the reference and try again, or contact support.</div>' : ''}
+    <ol class="upisteps"><li>Pay <b>₹${esc(d.amountInr)}</b> to <b id="upiId">${esc(d.upiId)}</b> (${esc(d.payee)}). Add <b>${esc(d.ref)}</b> as the payment note.</li><li>Copy the <b>UTR / transaction reference</b> from your UPI app.</li><li>Paste it here:</li></ol>
+    <div class="row-in"><input id="utr" inputmode="text" autocomplete="off" maxlength="30" placeholder="12-digit UTR" aria-label="UTR reference"><button class="btn go" id="utrGo">Submit payment</button></div><div id="umsg"></div>`;
+  box.innerHTML = `<div class="or"><span>or pay with UPI (India)</span></div><div class="upi-top"><b>₹${esc(d.amountInr)}</b><span>one-time · UPI</span>${safeLink ? `<a class="btn ghost" href="${esc(safeLink)}">Open my UPI app</a>` : ''}</div>${form}`;
+  const rf = $('#upiRef'); if (rf) rf.onclick = () => upiBlock();
+  const go = $('#utrGo'); if (go) go.onclick = async () => { go.disabled = true; try { await api('billing/upi/submit', { utr: $('#utr').value }); upiBlock(); } catch (e) { $('#umsg').innerHTML = `<div class="err">${esc(e.message)}</div>`; go.disabled = false; } };
 }
 async function confirmPayment() {
   history.replaceState({}, '', location.pathname);

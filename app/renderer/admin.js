@@ -19,7 +19,15 @@
     <div class="card" style="margin-top:14px"><h3>Payments per day</h3>${bars(d.paymentsByDay, 'coral')}</div>
     <h2>What people use</h2><div class="grid2"><div class="card"><h3>Top templates</h3>${list(d.topTemplates)}</div><div class="card"><h3>Top country formats</h3>${list(d.topCountries)}</div><div class="card"><h3>Target companies</h3>${list(d.topCompanies)}</div><div class="card"><h3>ATS systems detected</h3>${list(d.topAts)}</div></div>
     <h2>Latest signups</h2><div class="card"><table><tr><th>Email</th><th>Name</th><th>Via</th><th>Status</th><th>Signed up</th></tr>${d.recentUsers.map((u) => `<tr><td>${esc(u.email)}</td><td>${esc(u.name)}</td><td>${u.via}${u.verified ? '' : ' (unverified)'}</td><td><span class="tag ${u.status.split(' ')[0]}">${u.status}</span></td><td>${new Date(u.signedUp).toLocaleString()}</td></tr>`).join('')}</table></div>
-    <p class="muted" style="margin-top:18px">${esc(d.note)}</p>`;
+    <div id="upiBox"></div><p class="muted" style="margin-top:18px">${esc(d.note)}</p>`;
+    loadUpi();
   }
+  async function loadUpi() {
+    const box = document.getElementById('upiBox'); if (!box) return; let r; try { r = await fetch('/api/admin/upi', { credentials: 'same-origin', cache: 'no-store' }); } catch { return; } if (!r.ok) return; const d = await r.json(); if (!d.enabled) { box.innerHTML = '<h2>UPI payments</h2><div class="card muted">UPI is not switched on. Set UPI_ID on the server to enable it.</div>'; return; }
+    const pend = d.requests.filter((x) => x.status === 'pending').length;
+    box.innerHTML = `<h2>UPI payments ${pend ? `<span class="pill">${pend} waiting</span>` : ''}</h2><div class="card"><p class="muted">Open your bank / UPI app, find the payment with the same UTR and amount, then approve. Approving unlocks that account. UPI ID: ${esc(d.upiId)}</p>${d.requests.length ? `<table><tr><th>Email</th><th>UTR</th><th>₹</th><th>Status</th><th>Submitted</th><th></th></tr>${d.requests.map((x) => `<tr><td>${esc(x.email)}</td><td>${esc(x.utr)}</td><td>${esc(x.amountInr)}</td><td>${esc(x.status)}</td><td>${new Date(x.createdAt).toLocaleString()}</td><td>${x.status === 'pending' ? `<button class="btn" data-a="approve" data-id="${esc(x.id)}">Approve</button> <button class="btn ghost" data-a="reject" data-id="${esc(x.id)}">Reject</button>` : ''}</td></tr>`).join('')}</table>` : '<p class="muted">No UPI payments yet.</p>'}</div>`;
+    box.querySelectorAll('button[data-id]').forEach((b) => b.addEventListener('click', async () => { if (b.dataset.a === 'approve' && !confirm('Approve only if you can see this exact payment in your bank / UPI app. Continue?')) return; b.disabled = true; try { await fetch('/api/admin/upi/decide', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: b.dataset.id, action: b.dataset.a }) }); } catch {} loadUpi(); }));
+  }
+
   document.getElementById('rf').onclick = load; load();
 })();

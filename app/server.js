@@ -26,6 +26,8 @@ async function createApp(opts = {}) {
   const trustProxy = env.TRUST_PROXY === '1' || prod; const secureCookie = prod ? true : publicUrl.startsWith('https://');
   const proxyHops = Math.max(1, Math.min(5, Number(env.TRUSTED_PROXY_HOPS || 1) || 1)); const COOKIE = secureCookie ? '__Host-sid' : 'sid'; const SESSION_MS = 14 * DAY; const CODE_MS = 10 * MIN;
   const allowedOrigin = publicUrl ? new URL(publicUrl).origin : null;
+  const upiRaw = String(env.UPI_ID || '').trim(); const upi = /^[a-zA-Z0-9.\-_]{2,100}@[a-zA-Z0-9]{2,40}$/.test(upiRaw) ? { id: upiRaw, payee: String(env.UPI_PAYEE || 'Novrant AI').replace(/[^\w .&-]/g, '').slice(0, 40) || 'Novrant AI', amountInr: Math.max(1, Math.min(100000, Math.round(Number(env.UPI_AMOUNT_INR || 2099)))) } : null; // manual UPI: you approve each payment in /admin
+  const upiRef = (u) => 'NV' + String(u.id).slice(0, 6).toUpperCase();
   let active = 0; const userActive = new Set(); const channels = new Map();
 
   const ip = (req) => { if (trustProxy) { const x = String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean); const hop = x[x.length - proxyHops]; if (hop) return hop.slice(0, 64); } return req.socket.remoteAddress || 'unknown'; };
@@ -92,11 +94,14 @@ async function createApp(opts = {}) {
       if (method === 'POST' && p === '/api/stripe/webhook') return webhook(req, res);
       if (method === 'POST' && !originOk(req)) return fail(res, 403, 'Bad origin.');
       const route = p.slice(5);
-      if (method === 'GET' && route === 'config') return send(res, 200, { googleClientId: env.GOOGLE_CLIENT_ID || '', emailSignup: !!(mailer.configured || !prod), priceUsd: priceCents / 100, serverKey: !!env.ANTHROPIC_API_KEY, paymentsEnabled: !!env.STRIPE_SECRET_KEY });
+      if (method === 'GET' && route === 'config') return send(res, 200, { googleClientId: env.GOOGLE_CLIENT_ID || '', emailSignup: !!(mailer.configured || !prod), priceUsd: priceCents / 100, serverKey: !!env.ANTHROPIC_API_KEY, paymentsEnabled: !!env.STRIPE_SECRET_KEY, upiEnabled: !!upi });
       if (method === 'GET' && route === 'me') { const user = await sessionUser(req); return send(res, 200, { user: publicUser(user) }); }
       if (method === 'POST' && route.startsWith('auth/')) return auth(route.slice(5), req, res, client);
       const user = await sessionUser(req); if (!user) return fail(res, 401, 'Please sign in.');
       if (method === 'POST' && route === 'billing/checkout') return checkout(user, res);
+      if (method === 'GET' && route === 'billing/upi') return upiInfo(user, res);
+      if (method === 'POST' && route === 'billing/upi/submit') return upiSubmit(user, req, res);
+      if (route === 'admin/upi' || route === 'admin/upi/decide') { if (!isAdmin(user)) return fail(res, 404, 'Not found.'); if (!limiter.hit('admin:' + user.id, 60, MIN)) return fail(res, 429, 'Too many requests.'); return method === 'GET' && route === 'admin/upi' ? upiAdminList(res) : method === 'POST' && route === 'admin/upi/decide' ? upiDecide(user, req, res) : fail(res, 404, 'Not found.'); }
       if (method === 'GET' && route === 'progress') { const id = u.searchParams.get('id') || ''; if (!/^[a-z0-9]{8,40}$/.test(id)) return fail(res, 400, 'Bad id.'); const key = `${user.id}:${id}`; const mine = [...channels.keys()].filter((k) => k.startsWith(user.id + ':')); if (channels.size >= 300 || (!channels.has(key) && mine.length >= 3)) { return fail(res, 429, 'Too many open progress streams.'); } res.writeHead(200, headers({ 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' })); const prev = channels.get(key); if (prev) try { prev.end(); } catch {} channels.set(key, res); req.on('close', () => { if (channels.get(key) === res) channels.delete(key); }); return res.write(': ok\n\n'); }
       if (method === 'GET' && route === 'admin/stats') { if (!isAdmin(user)) return fail(res, 404, 'Not found.'); if (!limiter.hit('admin:' + user.id, 60, MIN)) return fail(res, 429, 'Too many requests.'); return send(res, 200, await adminLib.stats(store, { now: now(), priceCents })); }
       if (method === 'GET' && route === 'file') return download(user, u, res);
@@ -181,6 +186,33 @@ async function createApp(opts = {}) {
     if (!limiter.hit('checkout:' + user.id, 10, HOUR)) return fail(res, 429, 'Too many attempts.');
     try { const r = await stripe.createCheckout({ secret: env.STRIPE_SECRET_KEY, user, publicUrl: publicUrl || 'http://localhost', priceId: env.STRIPE_PRICE_ID, amountCents: priceCents, fetchImpl: stripeFetch }); return send(res, 200, { url: r.url }); }
     catch { return fail(res, 502, "We couldn't start checkout. Please try again."); }
+  }
+  async function upiInfo(user, res) {
+    if (!upi) return send(res, 200, { enabled: false });
+    const fresh = await store.get('SELECT paid_at FROM users WHERE id = ?', [user.id]); const last = await store.get('SELECT status FROM upi_requests WHERE user_id = ? ORDER BY created_at DESC', [user.id]); const ref = upiRef(user);
+    const link = `upi://pay?pa=${encodeURIComponent(upi.id)}&pn=${encodeURIComponent(upi.payee)}&am=${upi.amountInr}.00&cu=INR&tn=${encodeURIComponent('Novrant ' + ref)}`;
+    return send(res, 200, { enabled: true, upiId: upi.id, payee: upi.payee, amountInr: upi.amountInr, ref, link, paid: !!(fresh && fresh.paid_at), status: last ? last.status : null });
+  }
+  async function upiSubmit(user, req, res) {
+    if (!upi) return fail(res, 503, 'UPI payments are not available yet.');
+    const a = await readJson(req, 2048); const fresh = await store.get('SELECT paid_at FROM users WHERE id = ?', [user.id]); if (fresh && fresh.paid_at) return fail(res, 409, 'You already have full access.');
+    const utr = String(a.utr || '').replace(/\s+/g, '').toUpperCase(); if (!/^[A-Z0-9]{12,22}$/.test(utr)) return fail(res, 400, 'Enter the 12-digit UTR / transaction reference shown in your UPI app after paying.');
+    if (!limiter.hit('upi:' + user.id, 8, DAY)) return fail(res, 429, 'Too many submissions today. Please try again tomorrow.');
+    if (await store.get("SELECT id FROM upi_requests WHERE user_id = ? AND status = 'pending'", [user.id])) return fail(res, 409, 'Your payment is already waiting for approval.');
+    try { await store.run("INSERT INTO upi_requests (id, user_id, utr, amount_inr, status, created_at) VALUES (?,?,?,?,'pending',?)", [S.newId(), user.id, utr, upi.amountInr, now()]); }
+    catch (e) { if (/unique|duplicate|constraint/i.test(String((e && e.message) || '') + ' ' + String((e && e.code) || ''))) return fail(res, 409, 'That reference has already been submitted.'); throw e; }
+    return send(res, 200, { ok: true, status: 'pending' });
+  }
+  async function upiAdminList(res) {
+    const rows = await store.all('SELECT r.id, r.utr, r.amount_inr, r.status, r.created_at, r.decided_at, u.email FROM upi_requests r JOIN users u ON u.id = r.user_id ORDER BY (CASE WHEN r.status = \'pending\' THEN 0 ELSE 1 END), r.created_at DESC LIMIT 50');
+    return send(res, 200, { enabled: !!upi, upiId: upi ? upi.id : null, requests: rows.map((r) => ({ id: r.id, email: r.email, utr: r.utr, amountInr: r.amount_inr, status: r.status, createdAt: r.created_at, decidedAt: r.decided_at })) });
+  }
+  async function upiDecide(admin, req, res) {
+    const a = await readJson(req, 1024); const id = String(a.id || ''); const action = a.action; if (!/^[a-f0-9]{32}$/.test(id) || (action !== 'approve' && action !== 'reject')) return fail(res, 400, 'Bad request.');
+    const row = await store.get('SELECT * FROM upi_requests WHERE id = ?', [id]); if (!row) return fail(res, 404, 'Not found.');
+    const done = await store.run('UPDATE upi_requests SET status = ?, decided_at = ?, decided_by = ? WHERE id = ? AND status = \'pending\'', [action === 'approve' ? 'approved' : 'rejected', now(), admin.id, id]); if (done.changes !== 1) return fail(res, 409, 'Already decided.');
+    if (action === 'approve') await store.run('UPDATE users SET paid_at = ? WHERE id = ? AND paid_at IS NULL', [now(), row.user_id]);
+    return send(res, 200, { ok: true });
   }
   async function webhook(req, res) {
     let raw; try { raw = (await readBody(req, 1024 * 1024)).toString('utf8'); } catch { return fail(res, 413, 'Too large.'); }

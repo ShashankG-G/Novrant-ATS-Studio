@@ -100,3 +100,9 @@ input.code{font-size:26px;letter-spacing:10px;text-align:center;font-weight:700}
 @media (max-width:820px){.price{flex-wrap:wrap}.price b{font-size:42px;white-space:nowrap}}
 @media (max-width:380px){.grid4{grid-template-columns:1fr}.tgrid{gap:8px}h1{font-size:21px}}
 @media (hover:none){.tcard:hover,.drop:hover{transform:none;box-shadow:none}}
+
+.upi{margin-top:26px;padding-top:6px}.upi-top{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px 14px;margin:6px 0 12px}.upi-top b{font-size:34px;letter-spacing:-1px}.upi-top span{color:var(--muted,#6b6a86)}.upi-top .btn{margin-left:auto}
+.upisteps{padding-left:20px;line-height:1.6;margin:8px 0 12px}.upisteps b{overflow-wrap:anywhere}.row-in{display:flex;gap:10px;flex-wrap:wrap}.row-in input{flex:1 1 200px;min-width:0}
+@media (max-width:820px){.row-in{flex-direction:column}.row-in .btn{width:100%}.upi-top .btn{margin-left:0;width:100%;text-align:center}}
+.row-in input{height:48px;flex:1 1 200px}.upi-top .btn{text-decoration:none}@media (max-width:820px){.row-in input{flex:0 0 auto;width:100%}}
+.row-in input{border:1px solid #d9d6ee;border-radius:12px;padding:0 14px;font:inherit;background:#fff}
