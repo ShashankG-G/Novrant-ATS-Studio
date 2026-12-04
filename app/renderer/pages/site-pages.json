@@ -1,0 +1,50 @@
+[
+ {
+  "path": "/",
+  "file": "home.html",
+  "title": "ATS Resume Checker and Builder | Novrant ATS Studio",
+  "desc": "See how applicant tracking systems read your resume, fix what they miss, and download a clean DOCX and PDF. First analysis free. 50 templates, 15 country formats.",
+  "priority": 1,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/ats-resume-checker",
+  "file": "ats-resume-checker.html",
+  "title": "ATS Resume Checker: See What Parsers Read | Novrant",
+  "desc": "Upload your resume and see which fields an applicant tracking system can read, what it loses, and how your file matches a job description.",
+  "priority": 0.9,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/resume-templates",
+  "file": "resume-templates.html",
+  "title": "ATS-Friendly Resume Templates: 10 Layouts, 5 Colours",
+  "desc": "50 ATS-friendly resume templates: ten single-column layouts in five colours. 5 are free to use and every one exports to DOCX, PDF and TXT.",
+  "priority": 0.8,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/resume-format-by-country",
+  "file": "resume-format-by-country.html",
+  "title": "Resume Format by Country: US, UK, India, Germany & More",
+  "desc": "Paper size, resume or CV, date style and photo rules for 14 countries, built into Novrant ATS Studio so your document fits the market you apply to.",
+  "priority": 0.8,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/guides/what-is-an-ats",
+  "file": "guide-what-is-an-ats.html",
+  "title": "What Is an ATS? How Applicant Tracking Systems Read Resumes",
+  "desc": "A plain-English guide to applicant tracking systems: what they do, how they parse a resume, the layout mistakes that cause errors, and what is myth.",
+  "priority": 0.7,
+  "lastmod": "2026-12-04"
+ },
+ {
+  "path": "/guides/resume-vs-cv",
+  "file": "guide-resume-vs-cv.html",
+  "title": "Resume vs CV: Which Should You Send, and Where?",
+  "desc": "The difference between a resume and a CV, which countries use which word, and how to choose the right document for your application.",
+  "priority": 0.6,
+  "lastmod": "2026-12-04"
+ }
+]

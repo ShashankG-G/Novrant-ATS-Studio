@@ -48,3 +48,9 @@ Set `ANTHROPIC_API_KEY` on the server: users then never enter a key, and every a
 - Google sign-in: add the domain to the OAuth client's authorized JavaScript origins.
 - UPI (manual approval): `UPI_ID`, `UPI_AMOUNT_INR`, `UPI_PAYEE`, `UPI_NOTIFY_EMAIL` (defaults to `ADMIN_EMAILS`). Access lasts 365 days from approval.
 - Emergencies and backups: see `PLAN_B.md`.
+
+## SEO (novrantatsstudio.com)
+- Public pages live at `/`, `/ats-resume-checker`, `/resume-templates`, `/resume-format-by-country`, `/guides/*`; the app is at `/app` (noindex). Regenerate pages with `node scripts/build-site.js` after editing copy.
+- `/robots.txt` and `/sitemap.xml` are generated from `PUBLIC_URL`. `www` redirects to the apex.
+- Optional env `GOOGLE_SITE_VERIFICATION` (the token only) adds the Search Console meta tag.
+- After deploy: verify the domain in Google Search Console (DNS TXT at GoDaddy is best), submit `https://novrantatsstudio.com/sitemap.xml`, request indexing for `/`, then repeat in Bing Webmaster Tools.

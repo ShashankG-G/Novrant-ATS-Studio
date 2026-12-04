@@ -6,7 +6,7 @@ const adminLib = require('./admin'); const TPL = require('../engine/templates');
 const { verifyGoogleIdToken } = require('./auth/google'); const stripe = require('./auth/stripe'); const { createMailer } = require('./auth/mail');
 
 const ROOT = path.join(__dirname, 'renderer');
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.pdf': 'application/pdf', '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
+const MIME = { '.woff2': 'font/woff2', '.webp': 'image/webp', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.pdf': 'application/pdf', '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
 const DL_EXT = new Set(['.pdf', '.docx', '.md', '.txt']);
 const MIN = 60e3, HOUR = 3600e3, DAY = 24 * HOUR;
 
@@ -126,9 +126,39 @@ async function createApp(opts = {}) {
       return fail(res, 404, 'Not found.');
     }
     if (method !== 'GET' && method !== 'HEAD') { res.writeHead(405, headers()); return res.end(); }
-    const rel = u.pathname === '/' ? '/index.html' : (u.pathname === '/privacy' || u.pathname === '/terms' || u.pathname === '/admin' || u.pathname === '/upi-confirm') ? u.pathname + '.html' : u.pathname; const f = path.normalize(path.join(ROOT, rel));
-    if (!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { res.writeHead(404, headers({ 'content-type': 'text/plain' })); return res.end('not found'); }
-    res.writeHead(200, headers({ 'content-type': MIME[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-cache' })); fs.createReadStream(f).pipe(res);
+    return serveStatic(req, res, u, method);
+  }
+  // ---- public site: clean URLs, robots, sitemap, canonical redirects, 404 ----
+  const PAGES = { '/': 'home.html', '/ats-resume-checker': 'ats-resume-checker.html', '/resume-templates': 'resume-templates.html', '/resume-format-by-country': 'resume-format-by-country.html', '/guides/what-is-an-ats': 'guide-what-is-an-ats.html', '/guides/resume-vs-cv': 'guide-resume-vs-cv.html' };
+  const SHELL = { '/app': 'index.html', '/privacy': 'privacy.html', '/terms': 'terms.html', '/admin': 'admin.html', '/upi-confirm': 'upi-confirm.html' };
+  const PRIVATE_PAGES = new Set(['/app', '/admin', '/upi-confirm']);
+  const originFor = (req) => publicUrl ? new URL(publicUrl).origin : `http://${String(req.headers.host || 'localhost').replace(/[^A-Za-z0-9.:\[\]-]/g, '')}`;
+  const verifyTag = () => /^[A-Za-z0-9_-]{20,80}$/.test(env.GOOGLE_SITE_VERIFICATION || '') ? `<meta name="google-site-verification" content="${env.GOOGLE_SITE_VERIFICATION}">\n` : '';
+  const pageList = () => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'pages', 'site-pages.json'), 'utf8')); } catch { return []; } };
+  const redirect = (res, to) => { res.writeHead(301, headers({ location: to, 'cache-control': 'public, max-age=3600' })); res.end(); };
+  function sendFile(req, res, f, code, cache, extra = {}) {
+    const type = MIME[path.extname(f)] || 'application/octet-stream';
+    if (path.extname(f) === '.html') {
+      const html = fs.readFileSync(f, 'utf8').split('{{ORIGIN}}').join(originFor(req)).split('{{VERIFY}}').join(verifyTag());
+      res.writeHead(code, headers({ 'content-type': type, 'cache-control': cache, ...extra })); return res.end(req.method === 'HEAD' ? undefined : html);
+    }
+    res.writeHead(code, headers({ 'content-type': type, 'cache-control': cache, ...extra })); if (req.method === 'HEAD') return res.end(); fs.createReadStream(f).pipe(res);
+  }
+  function notFound(req, res) { const f = path.join(ROOT, 'pages', '404.html'); if (fs.existsSync(f)) return sendFile(req, res, f, 404, 'no-cache', { 'x-robots-tag': 'noindex' }); res.writeHead(404, headers({ 'content-type': 'text/plain' })); res.end('not found'); }
+  function serveStatic(req, res, u, method) {
+    let p = u.pathname;
+    if (publicUrl) { const want = new URL(publicUrl).host; const have = String(req.headers.host || '').toLowerCase(); if (have && have !== want && have === 'www.' + want) return redirect(res, new URL(publicUrl).origin + u.pathname + u.search); }
+    if (p === '/robots.txt') { const o = originFor(req); res.writeHead(200, headers({ 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' })); return res.end(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /app\nDisallow: /admin\nDisallow: /upi-confirm\n\nSitemap: ${o}/sitemap.xml\n`); }
+    if (p === '/sitemap.xml') { const o = originFor(req); const x = pageList().map((g) => `  <url><loc>${o}${g.path === '/' ? '/' : g.path}</loc><lastmod>${g.lastmod}</lastmod></url>`).join('\n'); res.writeHead(200, headers({ 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' })); return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${x}\n</urlset>\n`); }
+    if (p.length > 1 && p.endsWith('/')) return redirect(res, p.replace(/\/+$/, '') + u.search);
+    if (p.endsWith('.html')) { const clean = p.slice(0, -5) === '/index' ? '/' : p.slice(0, -5); if (PAGES[clean] || SHELL[clean]) return redirect(res, clean + u.search); return notFound(req, res); }
+    if (PAGES[p]) return sendFile(req, res, path.join(ROOT, 'pages', PAGES[p]), 200, 'public, max-age=600');
+    if (SHELL[p]) return sendFile(req, res, path.join(ROOT, SHELL[p]), 200, 'no-cache', PRIVATE_PAGES.has(p) ? { 'x-robots-tag': 'noindex, nofollow' } : {});
+    if (p === '/index' || p.startsWith('/pages/') || p.includes('\0')) return notFound(req, res);
+    let f; try { f = path.normalize(path.join(ROOT, decodeURIComponent(p))); } catch { return notFound(req, res); }
+    if (!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile() || path.extname(f) === '.html') return notFound(req, res);
+    const long = /^\/(fonts|img)\//.test(p) || /\.(woff2|webp|png|svg)$/.test(p);
+    return sendFile(req, res, f, 200, long ? 'public, max-age=86400' : 'no-cache');
   }
 
   async function auth(action, req, res, client) {

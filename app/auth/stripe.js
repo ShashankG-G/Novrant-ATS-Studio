@@ -3,7 +3,7 @@ const crypto = require('crypto');
 /** Stripe Checkout (hosted page) via REST: no card data ever touches this server. */
 async function createCheckout({ secret, user, publicUrl, priceId, amountCents = 2499, currency = 'usd', fetchImpl = fetch }) {
   const f = new URLSearchParams();
-  f.set('mode', 'payment'); f.set('success_url', `${publicUrl}/?paid=1`); f.set('cancel_url', `${publicUrl}/?canceled=1`);
+  f.set('mode', 'payment'); f.set('success_url', `${publicUrl}/app?paid=1`); f.set('cancel_url', `${publicUrl}/app?canceled=1`);
   f.set('client_reference_id', user.id); f.set('customer_email', user.email); f.set('metadata[user_id]', user.id); f.set('payment_intent_data[metadata][user_id]', user.id);
   f.set('line_items[0][quantity]', '1');
   if (priceId) f.set('line_items[0][price]', priceId);
