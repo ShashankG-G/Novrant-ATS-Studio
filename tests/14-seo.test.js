@@ -65,6 +65,9 @@ describe('SEO / public site', () => {
     const a = await boot({ PUBLIC_URL: ORIGIN, GOOGLE_SITE_VERIFICATION: 'abcdefghijklmnopqrstuvwxyz0123456789' }); const b = await boot({ PUBLIC_URL: ORIGIN, GOOGLE_SITE_VERIFICATION: '"><script>x' });
     try { assert.match(await (await get(a, '/')).text(), /name="google-site-verification" content="abcdefghijklmnopqrstuvwxyz0123456789"/); assert.doesNotMatch(await (await get(b, '/')).text(), /google-site-verification/); assert.doesNotMatch(await (await get(h, '/')).text(), /google-site-verification/); } finally { await a.close(); await b.close(); }
   });
+  test('google site-verification file is served verbatim', async () => {
+    const r = await get(h, '/googled6e61758ba421c2d.html'); assert.equal(r.status, 200); assert.equal(await r.text(), 'google-site-verification: googled6e61758ba421c2d.html'); assert.equal((await get(h, '/google0000000000000000.html')).status, 404);
+  });
   test('without PUBLIC_URL the origin follows the request host', async () => {
     const d = await boot(); try { const t = await (await get(d, '/')).text(); assert.ok(t.includes(`href="${d.base}/"`)); } finally { await d.close(); }
   });

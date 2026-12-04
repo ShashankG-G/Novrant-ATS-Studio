@@ -151,6 +151,7 @@ async function createApp(opts = {}) {
     if (p === '/robots.txt') { const o = originFor(req); res.writeHead(200, headers({ 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' })); return res.end(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /app\nDisallow: /admin\nDisallow: /upi-confirm\n\nSitemap: ${o}/sitemap.xml\n`); }
     if (p === '/sitemap.xml') { const o = originFor(req); const x = pageList().map((g) => `  <url><loc>${o}${g.path === '/' ? '/' : g.path}</loc><lastmod>${g.lastmod}</lastmod></url>`).join('\n'); res.writeHead(200, headers({ 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' })); return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${x}\n</urlset>\n`); }
     if (p.length > 1 && p.endsWith('/')) return redirect(res, p.replace(/\/+$/, '') + u.search);
+    if (/^\/google[a-f0-9]{16}\.html$/.test(p)) { const gf = path.join(ROOT, p.slice(1)); if (fs.existsSync(gf)) return sendFile(req, res, gf, 200, 'public, max-age=600'); }
     if (p.endsWith('.html')) { const clean = p.slice(0, -5) === '/index' ? '/' : p.slice(0, -5); if (PAGES[clean] || SHELL[clean]) return redirect(res, clean + u.search); return notFound(req, res); }
     if (PAGES[p]) return sendFile(req, res, path.join(ROOT, 'pages', PAGES[p]), 200, 'public, max-age=600');
     if (SHELL[p]) return sendFile(req, res, path.join(ROOT, SHELL[p]), 200, 'no-cache', PRIVATE_PAGES.has(p) ? { 'x-robots-tag': 'noindex, nofollow' } : {});
