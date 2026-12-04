@@ -23,6 +23,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS run_stats (run_id TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at BIGINT NOT NULL, company TEXT, ats TEXT, template TEXT, country TEXT, photo INTEGER NOT NULL DEFAULT 0, readiness REAL, fidelity REAL)`,
   `CREATE TABLE IF NOT EXISTS upi_requests (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, payer_name TEXT, utr TEXT NOT NULL UNIQUE, amount_inr INTEGER NOT NULL, status TEXT NOT NULL, created_at BIGINT NOT NULL, decided_at BIGINT, decided_by TEXT)`,
   `CREATE INDEX IF NOT EXISTS upi_user ON upi_requests (user_id, created_at)`,
+  `CREATE TABLE IF NOT EXISTS rate_windows (name TEXT NOT NULL, win BIGINT NOT NULL, count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (name, win))`, // sitewide circuit breakers (app/auth/globalguard.js); not keyed by IP
   `CREATE TABLE IF NOT EXISTS look_changes (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at BIGINT NOT NULL, template TEXT, country TEXT, photo INTEGER NOT NULL DEFAULT 0)`,
 ];
 const toPg = (sql) => { let i = 0; return sql.replace(/\?/g, () => '$' + (++i)); };

@@ -2,7 +2,7 @@
 /** Novrant ATS Studio web server: mandatory login (Google or email + code), one free analysis, then Stripe-paid access. */
 const http = require('http'); const fs = require('fs'); const path = require('path'); const os = require('os');
 const svc = require('./service'); const { createStore } = require('./auth/store'); const S = require('./auth/security');
-const adminLib = require('./admin'); const TPL = require('../engine/templates'); const COUNTRY = require('../engine/countries'); const photoLib = require('../engine/photo');
+const adminLib = require('./admin'); const guard = require('./auth/globalguard'); const TPL = require('../engine/templates'); const COUNTRY = require('../engine/countries'); const photoLib = require('../engine/photo');
 const { verifyGoogleIdToken } = require('./auth/google'); const stripe = require('./auth/stripe'); const { createMailer } = require('./auth/mail');
 
 const ROOT = path.join(__dirname, 'renderer');
@@ -34,7 +34,12 @@ async function createApp(opts = {}) {
   const upiRef = (u) => 'NV' + String(u.id).slice(0, 6).toUpperCase();
   let active = 0; const userActive = new Set(); const channels = new Map();
 
-  const ip = (req) => { if (trustProxy) { const x = String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean); const hop = x[x.length - proxyHops]; if (hop) return hop.slice(0, 64); } return req.socket.remoteAddress || 'unknown'; };
+  const IP_RE = /^(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}|[0-9a-fA-F:]{2,45})$/; // plausible IPv4 or IPv6, nothing else
+  // IMPORTANT: this only identifies callers correctly if the real reverse proxy in front of this app always
+  // overwrites or strips a client-supplied X-Forwarded-For before forwarding. If it instead passes the header
+  // through untouched, a caller can put a fresh IP on every request and every per-IP limit below is for show.
+  // Ask your host (Kuberns) to confirm that behaviour; GLOBAL_* caps further down do not depend on this value.
+  const ip = (req) => { if (trustProxy) { const x = String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean); const hop = x[x.length - proxyHops]; if (hop && IP_RE.test(hop)) return hop.slice(0, 64); } return req.socket.remoteAddress || 'unknown'; };
   const headers = (extra = {}) => ({
     'content-security-policy': "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'none'; form-action 'self' https://checkout.stripe.com; frame-ancestors 'none'",
     'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'strict-origin-when-cross-origin', 'permissions-policy': 'camera=(), microphone=(), geolocation=()',
@@ -66,7 +71,10 @@ async function createApp(opts = {}) {
   const clearCookie = () => ({ 'set-cookie': `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secureCookie ? '; Secure' : ''}` });
   const hashCode = (norm, purpose, code) => S.hmac(secret, `${norm}|${purpose}|${code}`);
 
+  const GLOBAL_CODE_CAP = Number(env.GLOBAL_CODE_CAP_PER_HOUR || 300); // sitewide codes/hour, any target email, not keyed by IP
+  const GLOBAL_SIGNUP_CAP = Number(env.GLOBAL_SIGNUP_CAP_PER_HOUR || 150); // sitewide NEW accounts/hour, not keyed by IP
   async function issueCode(norm, email, purpose, req, { pwHash = null, name = null } = {}) {
+    if (!(await guard.allow(store, now(), 'codes', GLOBAL_CODE_CAP, HOUR))) return { limited: true, wait: 600 }; // sitewide backstop: see auth/globalguard.js
     const recent = await store.all('SELECT created_at FROM codes WHERE email_norm = ? AND purpose = ? AND created_at > ? ORDER BY created_at DESC', [norm, purpose, now() - HOUR]);
     if (recent.length >= 5) return { limited: true, wait: 600 };
     if (recent.length && now() - recent[0].created_at < MIN) return { limited: true, wait: Math.ceil((MIN - (now() - recent[0].created_at)) / 1000) };
@@ -86,6 +94,7 @@ async function createApp(opts = {}) {
     const existing = await store.get('SELECT * FROM users WHERE email_norm = ?', [norm]);
     if (existing) { await store.run('UPDATE users SET pw_hash = COALESCE(?, pw_hash), google_sub = COALESCE(google_sub, ?), email_verified = 1, name = COALESCE(NULLIF(name, \'\'), ?) WHERE id = ?', [pwHash, googleSub, name || '', existing.id]); return grantUnlimited(await store.get('SELECT * FROM users WHERE id = ?', [existing.id])); }
     if ((await store.get('SELECT COUNT(*) AS n FROM users WHERE signup_ip = ? AND created_at > ?', [ip(req), now() - DAY])).n >= 5) return { limited: true };
+    if (!(await guard.allow(store, now(), 'signups', GLOBAL_SIGNUP_CAP, HOUR))) return { limited: true }; // sitewide backstop: see auth/globalguard.js
     const id = S.newId(); await store.run('INSERT INTO users (id, email, email_norm, name, pw_hash, google_sub, email_verified, created_at, signup_ip) VALUES (?,?,?,?,?,?,1,?,?)', [id, email, norm, name || '', pwHash, googleSub, now(), ip(req)]);
     return grantUnlimited(await store.get('SELECT * FROM users WHERE id = ?', [id]));
   }
@@ -245,8 +254,10 @@ async function createApp(opts = {}) {
     const text = `A customer says they paid by UPI.\n\nName on payment: ${payer}\nAccount name:    ${user.name || '(not given)'}\nAccount email:   ${user.email}\nUTR:             ${utr}\nAmount:          Rs ${amt} (${kind})\nPayment note:    ${upiRef(user)}\n\n1. Open your bank / UPI app and find this payment (same UTR and amount).\n2. Then tap the link below and press YES to approve (or NO to reject).\n\n${url}\n\nThe link works for 7 days and decides this one payment only. Approving gives the account access for 1 year. If you did not see the money, press NO or just ignore this email.`;
     for (const t of to) { try { await mailer.send({ to: t, subject: `UPI payment to verify: Rs ${amt} (${kind}) from ${payer}`, text }); } catch { /* the request stays pending in /admin even if the email fails */ } }
   }
+  const UPI_PENDING_CAP = Number(env.UPI_PENDING_CAP || 300); // caps how many fake/unverified UTRs can pile up in your approval queue at once
   async function upiSubmit(user, req, res) {
     if (!upi) return fail(res, 503, 'UPI payments are not available yet.');
+    if ((await store.get("SELECT COUNT(*) AS n FROM upi_requests WHERE status = 'pending'")).n >= UPI_PENDING_CAP) return fail(res, 503, 'We are verifying a large number of payments right now. Please try again in a few hours.');
     const a = await readJson(req, 2048); const kind = KINDS.has(a.kind) ? a.kind : 'plan'; const amt = kindAmount(kind); const fresh = await store.get('SELECT paid_at, paid_until, addons_until FROM users WHERE id = ?', [user.id]);
     if (kind === 'addon') { if (!fresh.paid_at) return fail(res, 409, 'Unlock full access first, or choose the bundle.'); if (fresh.addons_until && Number(fresh.addons_until) - now() > 30 * DAY) return fail(res, 409, 'You already have the add-on pack.'); } else if (!canRenew(fresh)) return fail(res, 409, 'You already have full access.');
     const payer = String(a.name || '').replace(/[\r\n\t<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60); if (payer.length < 2) return fail(res, 400, 'Enter your name exactly as it appears on the UPI payment.');
