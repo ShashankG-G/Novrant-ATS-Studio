@@ -50,7 +50,7 @@ ${p.body}
 <footer class="foot"><div class="wrap">
 <div><a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Novrant ATS Studio</a><p style="margin-top:12px">Check how an ATS reads your resume, then rebuild it cleanly. Made by Novrant AI in Bengaluru, India.</p></div>
 <div><h2>Product</h2><ul><li><a href="/app">Open the app</a></li><li><a href="/ats-resume-checker">ATS resume checker</a></li><li><a href="/resume-templates">Resume templates</a></li><li><a href="/resume-format-by-country">Country formats</a></li></ul></div>
-<div><h2>Guides</h2><ul><li><a href="/guides/what-is-an-ats">What is an ATS?</a></li><li><a href="/guides/resume-vs-cv">Resume or CV?</a></li></ul></div>
+<div><h2>Guides</h2><ul><li><a href="/guides/what-is-an-ats">What is an ATS?</a></li><li><a href="/guides/resume-vs-cv">Resume or CV?</a></li><li><a href="/ats-systems">ATS systems</a></li></ul></div>
 <div><h2>Company</h2><ul><li><a href="/privacy">Privacy policy</a></li><li><a href="/terms">Terms of use</a></li></ul></div>
 <p class="fin" style="grid-column:1/-1">&copy; ${new Date().getFullYear()} Novrant AI. Novrant ATS Studio does not guarantee interviews or job offers.</p>
 </div></footer>
@@ -88,7 +88,7 @@ page({ file: 'home.html', path: '/', home: true, priority: 1.0, title: 'ATS Resu
 
 <section class="sec"><div class="wrap"><h2>What you get</h2><dl class="feat">
 <div><dt>A parser's-eye view</dt><dd>See the fields an ATS extracts from your file, and where a layout, table or text box made it lose content.</dd></div>
-<div><dt>Checks against ${named.length} named systems</dt><dd>Readability is scored against profiles of ${named.slice(0, 5).join(', ')} and others, plus a generic in-house portal.</dd></div>
+<div><dt>Checks against ${named.length} named systems</dt><dd>Readability is scored against profiles of ${named.slice(0, 5).join(', ')} and others, plus a generic in-house portal. <a href="/ats-systems">See how each one reads a resume.</a></dd></div>
 <div><dt>Gaps, not made-up keywords</dt><dd>Requirements from the job description that your resume does not show are listed for you to address honestly.</dd></div>
 <div><dt>${NT} templates, ${NC} country formats</dt><dd>Every template stays single-column and text-based, so it parses. Country formats set paper size, CV or resume naming, date style and whether a photo is customary.</dd></div>
 <div><dt>DOCX, PDF and TXT</dt><dd>Download the same content in each format. Edit the DOCX, send the PDF, paste the TXT into portals.</dd></div></dl>
@@ -100,7 +100,7 @@ page({ file: 'home.html', path: '/', home: true, priority: 1.0, title: 'ATS Resu
 <li><b>Your details stay out of the AI</b>Date of birth, address and similar fields are added to the document on our side.</li>
 <li><b>Files are removed within 24 hours</b>We keep your result long enough for you to download it.</li></ul></div></section>
 
-<section class="sec"><div class="wrap"><h2>Pricing</h2><p class="intro">Try it first. Pay only if you want the full set.</p><dl class="price-rows">
+<section class="sec" id="pricing"><div class="wrap"><h2>Pricing</h2><p class="intro">Try it first. Pay only if you want the full set.</p><dl class="price-rows">
 <div><dt>Free</dt><dd><span class="amt">Rs 0</span>Your first analysis, ${FREEN} templates and the standard international format.</dd></div>
 <div><dt>One year of full access</dt><dd><span class="amt">Rs 2,199</span>All ${NT} templates, all ${NC} country formats and unlimited analyses for 365 days. Paid by UPI, with no subscription to cancel.</dd></div></dl></div></section>
 
@@ -134,8 +134,79 @@ page({ file: 'resume-templates.html', path: '/resume-templates', crumbs: [['Resu
 <h2>Free and paid</h2><p>${FREEN} templates are free. Full access to all ${NT}, and to the country formats, is Rs 2,199 for a year.</p>
 <div class="cta-row">${cta('Try a template free')}<a href="/resume-format-by-country">Country formats</a></div></div></article>` });
 
+
+/* ---------- country + ATS detail pages ---------- */
+const CSLUG = { us: 'united-states', ca: 'canada', uk: 'united-kingdom', ie: 'ireland', au: 'australia', nz: 'new-zealand', in: 'india', de: 'germany', fr: 'france', nl: 'netherlands', es: 'spain', it: 'italy', ae: 'uae-gulf', sg: 'singapore' };
+const CDISP = { ae: 'the UAE and Gulf', us: 'the United States', uk: 'the United Kingdom', nl: 'the Netherlands' };
+const LOCAL = {
+  us: ['Most US employers expect a one-page resume early in your career and up to two pages with long experience. Leave off a photo, date of birth, marital status and nationality: employers avoid collecting them because of anti-discrimination rules.', 'Use US Letter paper and US spelling. A "CV" in the US usually means a longer academic or research document, so use "resume" for ordinary job applications.'],
+  ca: ['Canadian employers generally want a one to two page resume with no photo and no personal details such as age or marital status.', 'Use US Letter paper. Canadian spelling mixes British and American forms, so follow the spelling used in the job posting. Some roles, especially in Quebec, may ask for a French-language version.'],
+  uk: ['In the UK the standard document is called a CV, and most are one to two pages. Start with a short profile, then experience, then education.', 'Do not include a photo or personal details such as date of birth or marital status. Use A4 paper and UK spelling.'],
+  ie: ['Irish employers use the word CV and usually expect one to two pages on A4. A short profile at the top, followed by experience and education, is the common order.', 'Leave out a photo and personal details such as age or marital status.'],
+  au: ['Australian employers use "resume" and "CV" almost interchangeably. Two to three pages is acceptable for experienced candidates, longer than the US norm.', 'Leave out a photo, date of birth and marital status. If your work rights are not obvious, state them where the application asks. Use A4 paper.'],
+  nz: ['New Zealand employers commonly say CV. Keep it to two or three pages on A4, with a short profile first.', 'Leave out a photo and personal details such as age or marital status.'],
+  in: ['Indian resumes are usually one to two pages on A4. Freshers with little experience put education first, and experienced candidates lead with a summary, skills and experience.', 'A photo, date of birth, nationality and similar details are sometimes included in India but are not required. Add them only if the employer asks, and for foreign employers leave them off.'],
+  de: ['A German CV, often called a Lebenslauf, is typically a tidy reverse-chronological table with numeric dates (MM/YYYY). One to two pages is usual.', 'A photo and personal details such as date of birth and nationality are customary in Germany but optional, and rules differ for international or multinational employers. Add them only if you want to.'],
+  fr: ['French CVs are usually one page, or two for senior profiles, on A4. A short headline or profile at the top is common.', 'A photo is customary in France but optional. If you apply to a French company, a CV written in French is normally expected unless the posting is in English.'],
+  nl: ['Dutch CVs are usually one to two pages on A4, direct and factual, with a short profile first.', 'A photo is optional. International companies in the Netherlands often accept English CVs, but check the posting.'],
+  es: ['Spanish CVs, called currículum vitae, are usually one to two pages on A4. A photo is common but optional.', 'Applying to a Spanish company in Spanish is normally expected unless the job advert is in English.'],
+  it: ['Italian CVs are usually one to two pages on A4. Some employers ask for the Europass layout, so follow the posting if it names one.', 'A photo is optional. Employers often ask for a data-processing consent line. If yours does, add the wording they specify, because we do not add legal statements for you.'],
+  ae: ['In the UAE and the wider Gulf, a CV on A4 is the norm, usually one to two pages. A photo, nationality and visa status are commonly included and always optional.', 'Visa and residence status often matters to employers there, so stating it clearly can save a round of questions.'],
+  sg: ['Singapore employers use "resume" and CV interchangeably. One to two pages on A4 is typical.', 'Nationality or work-pass status is useful to state if you want to, and a photo is optional.'],
+};
+const DATEFMT = { mon: 'Month and year, for example Mar 2024', num: 'Numeric month and year, for example 03/2024' };
+const PERS = require('../engine/countries').PERSONAL_LABELS || {};
+const ORDER = (c) => c.order.map((k) => k === 'summary' ? c.summary : k.charAt(0).toUpperCase() + k.slice(1));
+for (const [k, c] of Object.entries(COUNTRIES)) {
+  if (k === 'standard') continue; const slug = CSLUG[k]; const disp = CDISP[k] || c.name; const thing = c.doc === 'CV' ? 'CV' : 'Resume';
+  const others = Object.keys(COUNTRIES).filter((x) => x !== 'standard' && x !== k);
+  const persRow = c.personal.length ? `Optional: ${c.personal.map((x) => PERS[x] || x).join(', ').toLowerCase()}. Added only if you provide them.` : 'Leave these off.';
+  page({ file: `country-${slug}.html`, path: `/resume-format/${slug}`, crumbs: [['Resume format by country', '/resume-format-by-country'], [c.name, `/resume-format/${slug}`]], priority: 0.7,
+    title: `${thing} Format for ${['us', 'uk', 'nl'].includes(k) ? 'the ' : ''}${c.name}: Paper, Dates, Photo`.replace('UAE / Gulf', 'UAE'), desc: `How to format a ${thing.toLowerCase() === 'cv' ? 'CV' : 'resume'} for ${disp}: ${c.paper === 'LETTER' ? 'US Letter' : 'A4'} paper, date style, photo rules, personal details and section order.`, h1: `${thing} format for ${disp}`,
+    body: `<article class="doc"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / <a href="/resume-format-by-country">Resume format by country</a> / ${esc(c.name)}</p><h1>${thing} format for ${esc(disp)}</h1>
+<p class="lede">${esc(c.note)}</p>
+<h2>At a glance</h2><div class="tbl-wrap"><table><tbody>
+<tr><th scope="row">Document name</th><td>${thing}</td></tr><tr><th scope="row">Paper size</th><td>${c.paper === 'LETTER' ? 'US Letter (8.5 x 11 in)' : 'A4 (210 x 297 mm)'}</td></tr><tr><th scope="row">Dates</th><td>${DATEFMT[c.dates]}</td></tr>
+<tr><th scope="row">Photo</th><td>${c.photo === 'never' ? 'Not used' : 'Optional, customary in some cases'}</td></tr><tr><th scope="row">Personal details</th><td>${esc(persRow)}</td></tr><tr><th scope="row">Section order</th><td>${ORDER(c).join(', ')}</td></tr></tbody></table></div>
+<h2>What to know in ${esc(c.name === 'UAE / Gulf' ? 'the Gulf' : c.name)}</h2>${LOCAL[k].map((t) => `<p>${esc(t)}</p>`).join('')}
+<div class="callout"><p>These are common conventions, not rules. If the employer's posting gives instructions, follow those.</p></div>
+<h2>How Novrant ATS Studio sets this up</h2><p>Choose <b>${esc(c.name)}</b> in the design step and the rebuilt document uses this paper size, date style and section order. ${c.photo === 'never' ? 'No photo area is added.' : 'A photo is only added if you upload one.'} Everything stays in a single column of real text so applicant systems can read it. This format is part of <a href="/#pricing">full access</a>; the standard international format is free.</p>
+<h2>Other countries</h2><ul class="pillrow">${others.map((o) => `<li><a href="/resume-format/${CSLUG[o]}">${esc(COUNTRIES[o].name)}</a></li>`).join('')}</ul>
+<div class="cta-row">${cta()}<a href="/guides/resume-vs-cv">Resume or CV?</a></div></div></article>` });
+}
+const ATS_IDS = ['workday', 'taleo', 'successfactors', 'icims', 'greenhouse', 'lever', 'smartrecruiters', 'ashby'];
+const BYID = Object.fromEntries(PROFILES.map((p) => [p.id, p]));
+const T = {
+  columns: { rowmajor: 'Reads text row by row, so a side panel or second column can interleave with the main text.', aware: 'Copes better with columns, but a single column is still the safest.' },
+  tables: { scramble: 'Content in tables can come out in the wrong order.', linear: 'Reads table content in order.' },
+  textboxes: { drop: 'Text inside text boxes can be dropped.', append: 'Text-box content is pulled in, but often at the end and out of place.' },
+  icons: { garble: 'Icons and special symbols can turn into stray characters.', ignore: 'Icons and decorative symbols are ignored.' },
+};
+for (const id of ATS_IDS) {
+  const a = BYID[id]; const short = a.name.replace(/ (Recruiting|Talent Cloud)$/, '');
+  const adv = [a.headerFooter === 'drop' ? 'Keep your name and contact details in the main body, not the page header or footer.' : '', a.columns === 'rowmajor' ? 'Use one column. Skip side panels for skills or contact details.' : '', a.tables === 'scramble' ? 'Avoid tables for layout.' : '', a.textboxes === 'drop' ? 'Do not put anything important in a text box.' : '', a.strictHeadings ? 'Use standard headings such as Experience, Education and Skills.' : '', `Send ${a.prefers === 'docx' ? 'a Word (.docx) file if the employer lets you choose, since it is read most reliably' : 'a text-based PDF or Word file, either reads reliably'}.`, `Write dates as ${a.dates}.`].filter(Boolean);
+  page({ file: `ats-${id}.html`, path: `/ats/${id}`, crumbs: [['ATS systems', '/ats-systems'], [short, `/ats/${id}`]], priority: 0.6,
+    title: `${short} Resume Tips: How It Reads Your Resume`.slice(0, 64), desc: `How ${a.name} typically reads a resume: columns, tables, text boxes, file type, dates, and what to do so your profile parses cleanly.`, h1: `How ${a.name} reads your resume`,
+    body: `<article class="doc"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / <a href="/ats-systems">ATS systems</a> / ${esc(short)}</p><h1>How ${esc(a.name)} reads your resume</h1>
+<p class="lede">${esc(a.name)} turns the file you upload into a candidate profile. This is how our model of it behaves, and what to do about it.</p>
+<h2>How it reads a file</h2><ul><li><b>Columns:</b> ${T.columns[a.columns]}</li><li><b>Tables:</b> ${T.tables[a.tables]}</li><li><b>Text boxes:</b> ${T.textboxes[a.textboxes]}</li><li><b>Headers and footers:</b> Text there is skipped.</li><li><b>Icons:</b> ${T.icons[a.icons]}</li><li><b>Dates:</b> ${esc(a.dates)}.</li></ul>
+<h2>What recruiters do with it</h2><p>${esc(a.ranking)}</p>
+<h2>Questions it may ask first</h2><p>Employers often add screening questions on top of the resume: ${a.knockouts.map(esc).join(', ')}. Answer these accurately, because they are separate from how your file parses.</p>
+<h2>What to do</h2><ul>${adv.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+<div class="callout"><p>This describes Novrant ATS Studio's model of typical behaviour, not a statement from ${esc(a.vendor)}. Each employer configures its own system and vendors change them, so treat it as guidance.</p></div>
+<p>Applying to a company that uses ${esc(short)}? Pick the company in the app and the checker scores your file against this profile.</p>
+<div class="cta-row">${cta()}<a href="/ats-systems">All ATS systems</a></div></div></article>` });
+}
+page({ file: 'ats-systems.html', path: '/ats-systems', crumbs: [['ATS systems', '/ats-systems']], priority: 0.7, title: 'ATS Systems: How Workday, Taleo, iCIMS & More Read Resumes', desc: 'How major applicant tracking systems such as Workday, Taleo, SuccessFactors, iCIMS, Greenhouse and Lever read your resume, and how to format for each.', h1: 'How different ATS systems read your resume',
+  body: `<article class="doc"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / ATS systems</p><h1>How different ATS systems read your resume</h1>
+<p class="lede">Applicant tracking systems do not all behave the same. Older systems are strict about layout, and newer ones are more forgiving. Pick the system your employer uses to see what matters.</p>
+<ul class="pillrow">${ATS_IDS.map((id) => `<li><a href="/ats/${id}">${esc(BYID[id].name)}</a></li>`).join('')}</ul>
+<h2>What nearly all of them have in common</h2><ul><li>A single column of plain, real text is read most reliably.</li><li>Contact details belong in the main body, not in a header or footer.</li><li>Standard section headings make fields easier to find.</li><li>Text in images, icons and text boxes is the most likely to be lost.</li></ul>
+<p>Not sure which system an employer uses? Choose the company in the app, or let the <a href="/ats-resume-checker">checker</a> score your file against all of them.</p>
+<div class="cta-row">${cta()}<a href="/guides/what-is-an-ats">What is an ATS?</a></div></div></article>` });
+
 /* ---------- countries ---------- */
-const rows = Object.entries(COUNTRIES).filter(([k]) => k !== 'standard').map(([k, c]) => `<tr><th scope="row">${esc(c.name)}</th><td>${c.paper === 'LETTER' ? 'US Letter' : 'A4'}</td><td>${c.doc}</td><td>${c.dates === 'num' ? 'MM/YYYY' : 'Month YYYY'}</td><td>${c.photo === 'never' ? 'Not used' : 'Optional'}</td></tr>`).join('');
+const rows = Object.entries(COUNTRIES).filter(([k]) => k !== 'standard').map(([k, c]) => `<tr><th scope="row"><a href="/resume-format/${CSLUG[k]}">${esc(c.name)}</a></th><td>${c.paper === 'LETTER' ? 'US Letter' : 'A4'}</td><td>${c.doc}</td><td>${c.dates === 'num' ? 'MM/YYYY' : 'Month YYYY'}</td><td>${c.photo === 'never' ? 'Not used' : 'Optional'}</td></tr>`).join('');
 page({ file: 'resume-format-by-country.html', path: '/resume-format-by-country', crumbs: [['Resume format by country', '/resume-format-by-country']], priority: 0.8, title: 'Resume Format by Country: US, UK, India, Germany & More', desc: `Paper size, resume or CV, date style and photo rules for ${NCC} countries, built into Novrant ATS Studio so your document fits the market you apply to.`, h1: 'Resume format by country',
   body: `<article class="doc wide"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / Resume format by country</p><h1>Resume format by country</h1>
 <p class="lede">Hiring norms differ. The format you pick sets paper size, document name, date style and whether a photo is customary.</p>
