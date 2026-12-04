@@ -48,7 +48,7 @@ async function createStore({ databaseUrl, pool, sqliteFile } = {}) {
       close: async () => db.close() };
   }
   for (const s of SCHEMA) await impl.run(s);
-  for (const m of ['ALTER TABLE users ADD COLUMN paid_until BIGINT', 'ALTER TABLE upi_requests ADD COLUMN payer_name TEXT']) { try { await impl.run(m); } catch { /* column already there */ } } // upgrades for databases created by an earlier version
+  for (const m of ['ALTER TABLE users ADD COLUMN paid_until BIGINT', 'ALTER TABLE upi_requests ADD COLUMN payer_name TEXT', 'ALTER TABLE users ADD COLUMN addons_until BIGINT', "ALTER TABLE upi_requests ADD COLUMN kind TEXT NOT NULL DEFAULT 'plan'"]) { try { await impl.run(m); } catch { /* column already there */ } } // upgrades for databases created by an earlier version
   return impl;
 }
 module.exports = { createStore };

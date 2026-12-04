@@ -49,4 +49,4 @@ async function render(a, runDir) {
   const r = await renderLib.writeAll(model, runDir, base, opts); return { files: r.files, format: r.format };
 }
 const catalog = () => ({ templates: TPL.catalog(), countries: COUNTRY.catalog(), freeTemplateIds: TPL.FREE_IDS, defaultTemplate: TPL.DEFAULT_ID });
-module.exports = { companies, detect, peek, run, jdPreview, render, catalog };
+module.exports = { stage, companies, detect, peek, run, jdPreview, render, catalog };
