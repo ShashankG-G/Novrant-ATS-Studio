@@ -59,8 +59,8 @@ describe('B. takeover, sessions and brute force', () => {
     assert.ok(limited > 10, 'attacker throttled: ' + limited);
   });
   test('password guessing against one account from many networks still locks the account', async () => {
-    await h.signup(h.client(), 'target@example.com'); let locked = false; for (let i = 0; i < 12; i++) { const r = await h.client().post('/api/auth/login', { email: 'target@example.com', password: 'Guess-' + i + '!aaaa' }); if (/locked|too many|try again/i.test(r.text) || r.status === 423 || r.status === 429) locked = true; }
-    assert.ok(locked, 'account lockout engaged'); const good = await h.client().post('/api/auth/login', { email: 'target@example.com', password: PW }); assert.notEqual(good.status, 200, 'even the right password is refused while locked');
+    await h.signup(h.client(), 'target@example.com'); for (let i = 0; i < 9; i++) await h.client().post('/api/auth/login', { email: 'target@example.com', password: 'Guess-' + i + '!aaaa' });
+    const good = await h.client().post('/api/auth/login', { email: 'target@example.com', password: PW }); assert.notEqual(good.status, 200, 'even the right password is refused while locked');
   });
   test('login does not reveal whether an account exists (same body, similar time)', async () => {
     await h.signup(h.client(), 'known@example.com'); const time = async (email) => { const t = process.hrtime.bigint(); const r = await h.client().post('/api/auth/login', { email, password: 'Wrong-Pass-9x' }); return { ms: Number(process.hrtime.bigint() - t) / 1e6, text: r.text, status: r.status }; };

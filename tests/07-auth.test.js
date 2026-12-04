@@ -103,10 +103,10 @@ describe('login, lockout, reset, logout', () => {
     const a = await h.client().post('/api/auth/login', { email: 'lock@example.com', password: 'Wrong-Pass-1' }); const b = await h.client().post('/api/auth/login', { email: 'ghost@example.com', password: 'Wrong-Pass-1' });
     assert.equal(a.status, 401); assert.equal(a.text, b.text);
   });
-  test('5 wrong passwords lock the account for 15 minutes, even for the right password', async () => {
-    for (let i = 0; i < 5; i++) await h.client().post('/api/auth/login', { email: 'lock@example.com', password: 'Wrong-Pass-' + i });
-    const r = await h.client().post('/api/auth/login', { email: 'lock@example.com', password: PW }); assert.equal(r.status, 401); assert.match(r.json.error, /Too many/);
-    h.clock.advance(16 * 60e3); h.app.server; assert.equal((await h.client().post('/api/auth/login', { email: 'lock@example.com', password: PW })).status, 200);
+  test('8 wrong passwords lock the account for 10 minutes, even for the right password', async () => {
+    for (let i = 0; i < 8; i++) await h.client().post('/api/auth/login', { email: 'lock@example.com', password: 'Wrong-Pass-' + i });
+    const r = await h.client().post('/api/auth/login', { email: 'lock@example.com', password: PW }); assert.equal(r.status, 401); assert.match(r.json.error, /Incorrect email or password/);
+    h.clock.advance(11 * 60e3); h.app.server; assert.equal((await h.client().post('/api/auth/login', { email: 'lock@example.com', password: PW })).status, 200);
   });
   test('logout kills the session server-side (a stolen cookie stops working)', async () => {
     const c = h.client(); await c.post('/api/auth/login', { email: 'lock@example.com', password: PW }); const stolen = c.cookie; assert.equal((await c.get('/api/me')).json.user.email, 'lock@example.com');

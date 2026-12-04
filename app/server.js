@@ -24,34 +24,36 @@ async function createApp(opts = {}) {
   const OUT = opts.outRoot || path.join(os.tmpdir(), 'novrant-web-out'); fs.mkdirSync(OUT, { recursive: true });
   const priceCents = Number(env.PRICE_CENTS || 2499); const paidDailyCap = Number(env.PAID_DAILY_CAP || 20); const maxConcurrent = Number(env.MAX_CONCURRENT || 3);
   const trustProxy = env.TRUST_PROXY === '1' || prod; const secureCookie = prod ? true : publicUrl.startsWith('https://');
-  const COOKIE = secureCookie ? '__Host-sid' : 'sid'; const SESSION_MS = 14 * DAY; const CODE_MS = 10 * MIN;
+  const proxyHops = Math.max(1, Math.min(5, Number(env.TRUSTED_PROXY_HOPS || 1) || 1)); const COOKIE = secureCookie ? '__Host-sid' : 'sid'; const SESSION_MS = 14 * DAY; const CODE_MS = 10 * MIN;
   const allowedOrigin = publicUrl ? new URL(publicUrl).origin : null;
   let active = 0; const userActive = new Set(); const channels = new Map();
 
-  const ip = (req) => { if (trustProxy) { const x = String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean); if (x.length) return x[x.length - 1]; } return req.socket.remoteAddress || 'unknown'; };
+  const ip = (req) => { if (trustProxy) { const x = String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean); const hop = x[x.length - proxyHops]; if (hop) return hop.slice(0, 64); } return req.socket.remoteAddress || 'unknown'; };
   const headers = (extra = {}) => ({
     'content-security-policy': "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'none'; form-action 'self' https://checkout.stripe.com; frame-ancestors 'none'",
     'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'strict-origin-when-cross-origin', 'permissions-policy': 'camera=(), microphone=(), geolocation=()',
-    'cross-origin-opener-policy': 'same-origin-allow-popups', ...(secureCookie ? { 'strict-transport-security': 'max-age=31536000; includeSubDomains' } : {}), ...extra });
+    'cross-origin-opener-policy': 'same-origin-allow-popups', 'cross-origin-resource-policy': 'same-origin', ...(secureCookie ? { 'strict-transport-security': 'max-age=31536000; includeSubDomains' } : {}), ...extra });
   const send = (res, code, obj, extra = {}) => { res.writeHead(code, headers({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra })); res.end(JSON.stringify(obj)); };
   const fail = (res, code, error, extra) => send(res, code, { error }, extra);
   const readBody = (req, limit) => new Promise((resolve, reject) => { const c = []; let n = 0, over = false; req.on('data', (d) => { n += d.length; if (n > limit) { if (!over) { over = true; c.length = 0; reject(Object.assign(new Error('too large'), { status: 413 })); } } else if (!over) c.push(d); }); req.on('end', () => resolve(Buffer.concat(c))); req.on('error', reject); });
   const readJson = async (req, limit = 64 * 1024) => { if (!/^application\/json/i.test(req.headers['content-type'] || '')) throw Object.assign(new Error('bad content type'), { status: 415 }); try { const v = JSON.parse((await readBody(req, limit)).toString() || '{}'); if (!v || typeof v !== 'object' || Array.isArray(v)) throw Object.assign(new Error('bad json'), { status: 400 }); return v; } catch (e) { if (e.status) throw e; throw Object.assign(new Error('bad json'), { status: 400 }); } };
   const originOk = (req) => { const o = req.headers.origin; if (!o) return true; if (allowedOrigin) return o === allowedOrigin; try { return new URL(o).host === req.headers.host; } catch { return false; } };
 
-  const adminSet = new Set(String(env.ADMIN_EMAILS || '').split(/[,\s;]+/).map((x) => S.normalizeEmail(x)).filter(Boolean));
-  const unlimitedSet = new Set(['shashankbs_@outlook.com', ...String(env.UNLIMITED_EMAILS || '').split(/[,\s;]+/)].map((x) => S.normalizeEmail(x)).filter(Boolean));
-  const isUnlimited = (u) => !!u && !!u.email_verified && unlimitedSet.has(u.email_norm);
-  const isAdmin = (u) => !!u && !!u.email_verified && adminSet.has(u.email_norm);
+  const exact = (x) => String(x || '').trim().toLowerCase(); // allow-lists match the exact verified address: '+tag' aliases must never inherit admin / unlimited rights
+  const adminSet = new Set(String(env.ADMIN_EMAILS || '').split(/[,\s;]+/).map(exact).filter((x) => S.normalizeEmail(x)));
+  const unlimitedSet = new Set(['shashankbs_@outlook.com', ...String(env.UNLIMITED_EMAILS || '').split(/[,\s;]+/)].map(exact).filter((x) => S.normalizeEmail(x)));
+  const isUnlimited = (u) => !!u && !!u.email_verified && unlimitedSet.has(exact(u.email));
+  const isAdmin = (u) => !!u && !!u.email_verified && adminSet.has(exact(u.email));
   const publicUser = (u) => u && ({ isAdmin: isAdmin(u), id: u.id, email: u.email, name: u.name || '', paid: !!u.paid_at, trialAvailable: !u.paid_at && (u.trial_state === 'unused' || (u.trial_state === 'reserved' && now() - u.trial_reserved_at > 15 * MIN)) });
+  async function grantUnlimited(row) { if (row && !row.paid_at && isUnlimited(row)) { await store.run('UPDATE users SET paid_at = ? WHERE id = ? AND paid_at IS NULL', [now(), row.id]); row.paid_at = now(); } return row; }
   async function sessionUser(req) {
     const tok = S.parseCookies(req.headers.cookie)[COOKIE]; if (!tok || tok.length > 100) return null;
     const row = await store.get('SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ?', [S.sha256(tok), now()]);
-    if (row && !row.paid_at && isUnlimited(row)) { await store.run('UPDATE users SET paid_at = ? WHERE id = ? AND paid_at IS NULL', [now(), row.id]); row.paid_at = now(); }
-    return row || null;
+    return (await grantUnlimited(row)) || null;
   }
   async function startSession(req, res, user) {
     const tok = S.newToken(); await store.run('INSERT INTO sessions (id_hash, user_id, created_at, expires_at, ip, ua) VALUES (?,?,?,?,?,?)', [S.sha256(tok), user.id, now(), now() + SESSION_MS, ip(req), String(req.headers['user-agent'] || '').slice(0, 200)]);
+    await store.run('DELETE FROM sessions WHERE user_id = ? AND id_hash NOT IN (SELECT id_hash FROM sessions WHERE user_id = ? ORDER BY created_at DESC LIMIT 10)', [user.id, user.id]); // at most 10 live sessions per account
     return { 'set-cookie': `${COOKIE}=${tok}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_MS / 1000}${secureCookie ? '; Secure' : ''}` };
   }
   const clearCookie = () => ({ 'set-cookie': `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secureCookie ? '; Secure' : ''}` });
@@ -75,10 +77,10 @@ async function createApp(opts = {}) {
   }
   async function upsertUser({ email, norm, name, pwHash, googleSub, req }) {
     const existing = await store.get('SELECT * FROM users WHERE email_norm = ?', [norm]);
-    if (existing) { await store.run('UPDATE users SET pw_hash = COALESCE(?, pw_hash), google_sub = COALESCE(google_sub, ?), email_verified = 1, name = COALESCE(NULLIF(name, \'\'), ?) WHERE id = ?', [pwHash, googleSub, name || '', existing.id]); return store.get('SELECT * FROM users WHERE id = ?', [existing.id]); }
+    if (existing) { await store.run('UPDATE users SET pw_hash = COALESCE(?, pw_hash), google_sub = COALESCE(google_sub, ?), email_verified = 1, name = COALESCE(NULLIF(name, \'\'), ?) WHERE id = ?', [pwHash, googleSub, name || '', existing.id]); return grantUnlimited(await store.get('SELECT * FROM users WHERE id = ?', [existing.id])); }
     if ((await store.get('SELECT COUNT(*) AS n FROM users WHERE signup_ip = ? AND created_at > ?', [ip(req), now() - DAY])).n >= 5) return { limited: true };
     const id = S.newId(); await store.run('INSERT INTO users (id, email, email_norm, name, pw_hash, google_sub, email_verified, created_at, signup_ip) VALUES (?,?,?,?,?,?,1,?,?)', [id, email, norm, name || '', pwHash, googleSub, now(), ip(req)]);
-    return store.get('SELECT * FROM users WHERE id = ?', [id]);
+    return grantUnlimited(await store.get('SELECT * FROM users WHERE id = ?', [id]));
   }
   async function reserveTrial(uid) { const r = await store.run("UPDATE users SET trial_state = 'reserved', trial_reserved_at = ? WHERE id = ? AND paid_at IS NULL AND (trial_state = 'unused' OR (trial_state = 'reserved' AND trial_reserved_at < ?))", [now(), uid, now() - 15 * MIN]); return r.changes === 1; }
 
@@ -95,7 +97,7 @@ async function createApp(opts = {}) {
       if (method === 'POST' && route.startsWith('auth/')) return auth(route.slice(5), req, res, client);
       const user = await sessionUser(req); if (!user) return fail(res, 401, 'Please sign in.');
       if (method === 'POST' && route === 'billing/checkout') return checkout(user, res);
-      if (method === 'GET' && route === 'progress') { const id = u.searchParams.get('id') || ''; if (!/^[a-z0-9]{8,40}$/.test(id)) return fail(res, 400, 'Bad id.'); res.writeHead(200, headers({ 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' })); const key = `${user.id}:${id}`; channels.set(key, res); req.on('close', () => channels.delete(key)); return res.write(': ok\n\n'); }
+      if (method === 'GET' && route === 'progress') { const id = u.searchParams.get('id') || ''; if (!/^[a-z0-9]{8,40}$/.test(id)) return fail(res, 400, 'Bad id.'); const key = `${user.id}:${id}`; const mine = [...channels.keys()].filter((k) => k.startsWith(user.id + ':')); if (channels.size >= 300 || (!channels.has(key) && mine.length >= 3)) { return fail(res, 429, 'Too many open progress streams.'); } res.writeHead(200, headers({ 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' })); const prev = channels.get(key); if (prev) try { prev.end(); } catch {} channels.set(key, res); req.on('close', () => { if (channels.get(key) === res) channels.delete(key); }); return res.write(': ok\n\n'); }
       if (method === 'GET' && route === 'admin/stats') { if (!isAdmin(user)) return fail(res, 404, 'Not found.'); if (!limiter.hit('admin:' + user.id, 60, MIN)) return fail(res, 429, 'Too many requests.'); return send(res, 200, await adminLib.stats(store, { now: now(), priceCents })); }
       if (method === 'GET' && route === 'file') return download(user, u, res);
       if (method === 'GET' && route === 'templates') return send(res, 200, { ...svc.catalog(), paid: !!(await store.get('SELECT paid_at FROM users WHERE id = ?', [user.id])).paid_at });
@@ -125,7 +127,7 @@ async function createApp(opts = {}) {
     if (action === 'google') {
       let g; try { g = await googleVerify(String(a.credential || '')); } catch { return fail(res, 401, 'Google sign-in failed. Please try again.'); }
       const norm = S.normalizeEmail(g.email); if (!norm) return fail(res, 401, 'Google sign-in failed.');
-      const bySub = await store.get('SELECT * FROM users WHERE google_sub = ?', [g.sub]); let user = bySub;
+      const bySub = await grantUnlimited(await store.get('SELECT * FROM users WHERE google_sub = ?', [g.sub])); let user = bySub;
       if (!user) { user = await upsertUser({ email: g.email, norm, name: g.name, pwHash: null, googleSub: g.sub, req }); if (user.limited) return fail(res, 429, 'Too many new accounts from this network today.'); }
       return send(res, 200, { user: publicUser(user) }, await startSession(req, res, user));
     }
@@ -162,10 +164,14 @@ async function createApp(opts = {}) {
       const user = await store.get('SELECT * FROM users WHERE email_norm = ?', [norm]); const locked = user && user.locked_until > now();
       const ok = await S.verifyPassword(String(a.password || '').slice(0, 128), user && user.pw_hash);
       if (!user || locked || !ok) {
-        if (user && !locked) { const n = user.failed_logins + 1; await store.run('UPDATE users SET failed_logins = ?, locked_until = ? WHERE id = ?', [n >= 5 ? 0 : n, n >= 5 ? now() + 15 * MIN : 0, user.id]); }
-        return fail(res, 401, locked ? 'Too many attempts. Try again in 15 minutes.' : 'Incorrect email or password.');
+        if (user && !locked) { // atomic counter (parallel guesses cannot dodge it); the lock is short and the email-code reset always clears it, so it cannot be used to shut the owner out for long
+          await store.run('UPDATE users SET failed_logins = failed_logins + 1 WHERE id = ?', [user.id]);
+          const f = await store.get('SELECT failed_logins FROM users WHERE id = ?', [user.id]);
+          if (f && f.failed_logins >= 8) await store.run('UPDATE users SET failed_logins = 0, locked_until = ? WHERE id = ?', [now() + 10 * MIN, user.id]);
+        }
+        return fail(res, 401, 'Incorrect email or password. After several wrong tries sign-in pauses for a few minutes; you can also reset your password by email.'); // same text for unknown, wrong and locked: no account enumeration
       }
-      await store.run('UPDATE users SET failed_logins = 0, locked_until = 0 WHERE id = ?', [user.id]); return send(res, 200, { user: publicUser(user) }, await startSession(req, res, user));
+      await store.run('UPDATE users SET failed_logins = 0, locked_until = 0 WHERE id = ?', [user.id]); await grantUnlimited(user); return send(res, 200, { user: publicUser(user) }, await startSession(req, res, user));
     }
     return fail(res, 404, 'Not found.');
   }
@@ -179,7 +185,7 @@ async function createApp(opts = {}) {
   async function webhook(req, res) {
     let raw; try { raw = (await readBody(req, 1024 * 1024)).toString('utf8'); } catch { return fail(res, 413, 'Too large.'); }
     const ev = stripe.verifyWebhook(raw, req.headers['stripe-signature'], env.STRIPE_WEBHOOK_SECRET, { now }); if (!ev || !ev.id) return fail(res, 400, 'Invalid signature.');
-    try { await store.run('INSERT INTO stripe_events (id, type, created_at) VALUES (?,?,?)', [ev.id, ev.type, now()]); } catch { return send(res, 200, { ok: true, duplicate: true }); }
+    try { await store.run('INSERT INTO stripe_events (id, type, created_at) VALUES (?,?,?)', [ev.id, ev.type, now()]); } catch (e) { if (/unique|duplicate|constraint/i.test(String((e && (e.message || '')) + ' ' + (e && e.code || '')))) return send(res, 200, { ok: true, duplicate: true }); return fail(res, 500, 'Retry.'); }
     try {
       const o = (ev.data && ev.data.object) || {};
       if (ev.type === 'checkout.session.completed' || ev.type === 'checkout.session.async_payment_succeeded') {
@@ -222,6 +228,11 @@ async function createApp(opts = {}) {
     const fresh = await store.get('SELECT * FROM users WHERE id = ?', [user.id]); let mode;
     const fmt = parseFormat(a, !!fresh.paid_at); if (fmt.error) return send(res, fmt.status, fmt.body || { error: fmt.error });
     if (userActive.has(user.id)) return fail(res, 429, 'You already have an analysis running.'); if (active >= maxConcurrent) return fail(res, 503, 'We are busy right now. Please try again in a minute.');
+    { // failed runs are refunded, so cap raw attempts too: nobody can burn AI spend with inputs built to fail late
+      const tried = (await store.get('SELECT COUNT(*) AS n FROM runs WHERE user_id = ? AND created_at > ?', [user.id, now() - DAY])).n;
+      const attemptCap = isUnlimited(fresh) ? 300 : fresh.paid_at ? paidDailyCap * 3 : 6;
+      if (tried >= attemptCap) return fail(res, 429, 'Too many attempts today. Please come back tomorrow.');
+    }
     if (fresh.paid_at && isUnlimited(fresh)) mode = 'paid';
     else if (fresh.paid_at) { const n = (await store.get("SELECT COUNT(*) AS n FROM runs WHERE user_id = ? AND created_at > ? AND status <> 'failed'", [user.id, now() - DAY])).n; if (n >= paidDailyCap) return fail(res, 429, `Daily limit of ${paidDailyCap} analyses reached. Come back tomorrow.`); mode = 'paid'; }
     else { if (!(await reserveTrial(user.id))) return send(res, 402, { error: 'Your free analysis has been used. Unlock full access to continue.', paymentRequired: true, priceUsd: priceCents / 100 }); mode = 'trial'; }
@@ -262,5 +273,6 @@ async function createApp(opts = {}) {
 }
 module.exports = { createApp };
 if (require.main === module) {
+  process.on('unhandledRejection', (e) => console.error('unhandledRejection', e && e.message)); process.on('uncaughtException', (e) => console.error('uncaughtException', e && e.message)); // log, never leak, and keep serving
   createApp().then((app) => { const port = Number(process.env.PORT || 4173); const host = process.env.HOST || '127.0.0.1'; app.server.listen(port, host, () => console.log(`Novrant ATS Studio http://${host}:${port}`)); }).catch((e) => { console.error('Startup error:', e.message); process.exit(1); });
 }

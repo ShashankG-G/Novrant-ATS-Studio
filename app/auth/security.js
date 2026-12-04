@@ -48,5 +48,5 @@ function createLimiter(now = Date.now) {
   const timer = setInterval(() => { const t = now(); for (const [k, v] of hits) if (!v.length || t - v[v.length - 1] > 3600e3) hits.delete(k); }, 60e3); timer.unref();
   return { hit(key, max, windowMs) { const t = now(); const a = (hits.get(key) || []).filter((x) => t - x < windowMs); if (a.length >= max) { hits.set(key, a); return false; } a.push(t); hits.set(key, a); return true; }, stop: () => clearInterval(timer) };
 }
-function parseCookies(h) { const o = {}; for (const part of String(h || '').split(';')) { const i = part.indexOf('='); if (i > 0) o[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim()); } return o; }
+function parseCookies(h) { const o = {}; for (const part of String(h || '').split(';')) { const i = part.indexOf('='); if (i > 0) { const v = part.slice(i + 1).trim(); let d; try { d = decodeURIComponent(v); } catch { d = v; } o[part.slice(0, i).trim()] = d; } } return o; }
 module.exports = { sha256, hmac, safeEq, newId, newToken, normalizeEmail, cleanEmail, passwordProblem, hashPassword, verifyPassword, makeCode, createLimiter, parseCookies };

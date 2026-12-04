@@ -29,7 +29,7 @@ async function createStore({ databaseUrl, pool, sqliteFile } = {}) {
   let impl;
   if (pool || databaseUrl) {
     const pg = require('pg'); pg.types.setTypeParser(20, (v) => parseInt(v, 10)); // BIGINT -> number
-    const p = pool || new pg.Pool({ connectionString: databaseUrl, max: 8, ssl: /sslmode=disable|localhost|127\.0\.0\.1/.test(databaseUrl || '') ? false : { rejectUnauthorized: false } });
+    const p = pool || new pg.Pool({ connectionString: databaseUrl, max: 8, ssl: /sslmode=disable|localhost|127\.0\.0\.1/.test(databaseUrl || '') ? false : { rejectUnauthorized: process.env.PG_SSL_STRICT === '1' } });
     impl = { kind: 'postgres',
       run: async (sql, a = []) => { const r = await p.query(toPg(sql), a); return { changes: r.rowCount || 0 }; },
       get: async (sql, a = []) => (await p.query(toPg(sql), a)).rows[0],
