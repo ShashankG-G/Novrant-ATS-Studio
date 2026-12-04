@@ -230,7 +230,8 @@ async function createApp(opts = {}) {
     if (!upi) return send(res, 200, { enabled: false });
     const fresh = await store.get('SELECT paid_at, paid_until FROM users WHERE id = ?', [user.id]); const last = await store.get('SELECT status FROM upi_requests WHERE user_id = ? ORDER BY created_at DESC', [user.id]); const ref = upiRef(user);
     const link = `upi://pay?pa=${encodeURIComponent(upi.id)}&pn=${encodeURIComponent(upi.payee)}&am=${upi.amountInr}.00&cu=INR&tn=${encodeURIComponent('Novrant ' + ref)}`;
-    return send(res, 200, { enabled: true, upiId: upi.id, payee: upi.payee, amountInr: upi.amountInr, ref, link, paid: !!(fresh && fresh.paid_at), paidUntil: fresh && fresh.paid_until ? Number(fresh.paid_until) : null, canPay: canRenew(fresh), validityDays: 365, status: last ? last.status : null });
+    let qr = ''; try { const q = require('qrcode-generator')(0, 'M'); q.addData(link); q.make(); qr = 'data:image/svg+xml;base64,' + Buffer.from(q.createSvgTag({ cellSize: 6, margin: 4, scalable: true })).toString('base64'); } catch { qr = ''; }
+    return send(res, 200, { enabled: true, qr, upiId: upi.id, payee: upi.payee, amountInr: upi.amountInr, ref, link, paid: !!(fresh && fresh.paid_at), paidUntil: fresh && fresh.paid_until ? Number(fresh.paid_until) : null, canPay: canRenew(fresh), validityDays: 365, status: last ? last.status : null });
   }
   /** Signed, expiring review link that goes in the owner's email. It only opens a confirmation page; nothing happens until a button on that page is pressed. */
   const reviewSig = (id, exp) => S.hmac(secret, `upi-review|${id}|${exp}`);

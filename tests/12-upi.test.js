@@ -19,6 +19,7 @@ describe('manual UPI payments (1-year access, owner approves from an emailed lin
   test('defaults: Novrantai@kotak, Rs 2199, 365 days; the pay link carries id and amount; needs a login', async () => {
     assert.equal((await h.client().get('/api/billing/upi')).status, 401); assert.equal((await h.client().get('/api/config')).json.upiEnabled, true);
     const c = h.client(); await h.signup(c, 'u1@example.com'); const d = (await c.get('/api/billing/upi')).json; assert.equal(d.upiId, 'Novrantai@kotak'); assert.equal(d.amountInr, 2199); assert.equal(d.validityDays, 365); assert.equal(d.canPay, true);
+    assert.match(d.qr, /^data:image\/svg\+xml;base64,/); assert.match(Buffer.from(d.qr.split(',')[1], 'base64').toString(), /^<svg/);
     assert.match(d.link, /^upi:\/\/pay\?pa=Novrantai%40kotak&pn=Novrant%20AI&am=2199\.00&cu=INR&tn=Novrant%20NV[0-9A-F]{6}$/);
   });
   test('submit needs a payer name and a valid UTR, allows one pending, refuses a reused UTR, unlocks nothing by itself', async () => {

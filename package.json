@@ -24,7 +24,8 @@
     "nodemailer": "^10.6.1",
     "pdfjs-dist": "^6.5.438",
     "pdfkit": "^0.21.0",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "qrcode-generator": "^2.0.4"
   },
   "devDependencies": {
     "electron": "^45.4.1",

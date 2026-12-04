@@ -107,3 +107,5 @@ input.code{font-size:26px;letter-spacing:10px;text-align:center;font-weight:700}
 .row-in input{height:48px;flex:1 1 200px}.upi-top .btn{text-decoration:none}@media (max-width:820px){.row-in input{flex:0 0 auto;width:100%}}
 .row-in input{border:1px solid #d9d6ee;border-radius:12px;padding:0 14px;font:inherit;background:#fff}
 .row-in.stack{flex-direction:column}.row-in.stack input{flex:0 0 auto;width:100%}
+
+.upiqr{margin:14px 0 6px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}.upiqr img{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;width:188px;height:188px}.upiqr figcaption{flex:1 1 200px;color:var(--mut);font-size:14px;line-height:1.5}@media (max-width:820px){.upiqr{flex-direction:column;align-items:flex-start}.upiqr figcaption{flex:0 0 auto}}
